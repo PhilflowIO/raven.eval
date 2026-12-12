@@ -442,11 +442,27 @@ fp16 for Whisper large-v3; fp32 for Moonshine), and the Raven page shows it as
 taken from the recipe. Their summaries were completed by
 `raven_asr.resummarize --adopt-unrecorded`, which says so in `post_hoc`.
 
+³ **Cohere Transcribe 2.0 was added on 2026-12-12**, outside the November
+campaign: the same eight full test splits (23,830 utterances, zero failed
+requests), raven.eval `086140b3`, recipe `cohere-transcribe-2.0`, its own vLLM
+pin. Its WER rows compare directly with the rest. Its throughput does not, for
+four reasons. It ran on one RTX 3090 (driver 615.71.09) in a machine that was
+serving production speech traffic at the same time, so it shared the card. The
+measurement gave way to that traffic three times, so `mls-de` was measured in
+three passes and `voxpopuli-de` in two, and the throughput file of each set keeps
+every pass. vLLM's GPU memory share was 0.32 in the first pass and 0.22 after the
+restarts. And its predecessor, `cohere-transcribe-03-2026`, was measured in
+November on the other machine (driver 580.178.04). Read its
+throughput as a lower bound under co-tenancy, not as a head-to-head speed figure.
+The hardware label of the run named the host; `make promote` removes that
+clause, and the artifact's `post_hoc` records the step.
+
 #### `fleurs`
 
 | model | precision | dataset | WER strict % | 95 % CI | CER % | n | numbers hit % | 95 % CI | numbers | loops | loop edits % | run | flozi ref WER |
 |-------|-----------|---------|------------:|--------:|------:|--:|--------------:|--------:|--------:|------:|-------------:|-----|--------------:|
 | RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic | fp8-e4m3 fp8-w8a16-marlin, TP 2 | fleurs | 2.43 | [2.15, 2.71] | 1.47 | 862 | 94.30 | [90.67, 97.35] | 298 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-small-24b-2507-fp8/voxtral-small-24b-2507-fp8/) | — |
+| CohereLabs/cohere-transcribe-2.0-vllm | bf16³ | fleurs | 2.56 | [2.26, 2.87] | 1.52 | 862 | 86.58 | [79.18, 93.14] | 298 | 0 | 0.00 | [2026-12](./artifacts/2026-12-campaign-cohere-transcribe-2.0/cohere-transcribe-2.0/) | — |
 | PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 | int8 int8-w8a16-marlin, TP 2 | fleurs | 3.80 | [3.34, 4.30] | 4.18 | 862 | 79.19 | [73.54, 84.56] | 298 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16/nemotron-3.5-transcribe-30b-a4b-w8a16/) | — |
 | mistralai/Voxtral-Mini-3B-2507 | not recorded² | fleurs | 3.82 | [3.45, 4.20] | 2.09 | 862 | 88.59 | [81.58, 94.74] | 298 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-mini-3b-2507/voxtral-mini-3b-2507/) | — |
 | openai/whisper-large-v3 | not recorded² | fleurs | 3.85 | [3.49, 4.24] | 2.37 | 862 | 86.91 | [80.39, 92.66] | 298 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-openai-whisper-large-v3/openai-whisper-large-v3/) | — |
@@ -475,6 +491,7 @@ taken from the recipe. Their summaries were completed by
 
 | model | precision | dataset | WER strict % | 95 % CI | CER % | n | numbers hit % | 95 % CI | numbers | loops | loop edits % | run | flozi ref WER |
 |-------|-----------|---------|------------:|--------:|------:|--:|--------------:|--------:|--------:|------:|-------------:|-----|--------------:|
+| CohereLabs/cohere-transcribe-2.0-vllm | bf16³ | avemio-german-mixed-test | 2.23 | [2.13, 2.34] | 3.07 | 9799 | 96.28 | [94.68, 97.75] | 725 | 0 | 0.00 | [2026-12](./artifacts/2026-12-campaign-cohere-transcribe-2.0/cohere-transcribe-2.0/) | — |
 | primeline/whisper-large-v3-turbo-german | not recorded² | avemio-german-mixed-test | 2.60 | [2.49, 2.72] | 1.40 | 9799 | 97.52 | [96.35, 98.60] | 725 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-primeline-whisper-large-v3-turbo-german/primeline-whisper-large-v3-turbo-german/) | — |
 | primeline/whisper-large-v3-german | bf16 | avemio-german-mixed-test | 2.83 | [2.68, 3.00] | 4.16 | 9799 | 96.28 | [94.61, 97.78] | 725 | 4 | 2.47 | [2026-11](./artifacts/2026-11-campaign-primeline-whisper-large-v3-german/primeline-whisper-large-v3-german/) | — |
 | PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 | int8 int8-w8a16-marlin, TP 2 | avemio-german-mixed-test | 2.84 | [2.72, 2.96] | 2.27 | 9799 | 97.38 | [95.91, 98.65] | 725 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16/nemotron-3.5-transcribe-30b-a4b-w8a16/) | — |
@@ -502,6 +519,7 @@ taken from the recipe. Their summaries were completed by
 
 | model | precision | dataset | WER strict % | 95 % CI | CER % | n | numbers hit % | 95 % CI | numbers | loops | loop edits % | run | flozi ref WER |
 |-------|-----------|---------|------------:|--------:|------:|--:|--------------:|--------:|--------:|------:|-------------:|-----|--------------:|
+| CohereLabs/cohere-transcribe-2.0-vllm | bf16³ | mls-de | 2.57 | [2.43, 2.71] | 5.25 | 3394 | 88.32 | [84.38, 91.93] | 471 | 2 | 0.64 | [2026-12](./artifacts/2026-12-campaign-cohere-transcribe-2.0/cohere-transcribe-2.0/) | — |
 | CohereLabs/cohere-transcribe-03-2026 | not recorded² | mls-de | 3.46 | [3.29, 3.63] | 2.19 | 3394 | 79.62 | [74.74, 84.23] | 471 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-cohere-transcribe-03-2026/cohere-transcribe-03-2026/) | — |
 | PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 | int8 int8-w8a16-marlin, TP 2 | mls-de | 3.72 | [3.53, 3.91] | 8.41 | 3394 | 97.45 | [95.37, 99.15] | 471 | 3 | 0.60 | [2026-11](./artifacts/2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16/nemotron-3.5-transcribe-30b-a4b-w8a16/) | — |
 | ibm-granite/granite-speech-5.0-470m-turboctc | bf16 | mls-de | 3.95 | [3.76, 4.15] | 8.66 | 3394 | 79.41 | [74.49, 84.19] | 471 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-granite-speech-5.0-470m-turboctc/granite-speech-5.0-470m-turboctc/) | — |
@@ -536,6 +554,7 @@ taken from the recipe. Their summaries were completed by
 | nvidia/nemotron-labs-unified-asr-0.6b | fp32 | voxpopuli-de | 9.14 | [8.50, 9.89] | 6.93 | 1968 | 76.94 | [71.74, 81.96] | 360 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b/nvidia-nemotron-labs-unified-asr-0.6b/) | — |
 | primeline/whisper-large-v3-german | bf16 | voxpopuli-de | 9.28 | [8.43, 10.40] | 6.19 | 1968 | 88.06 | [84.06, 91.83] | 360 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-primeline-whisper-large-v3-german/primeline-whisper-large-v3-german/) | — |
 | ibm-granite/granite-speech-5.0-2b | bf16 | voxpopuli-de | 9.37 | [8.74, 10.15] | 11.37 | 1968 | 72.50 | [67.04, 78.00] | 360 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-granite-speech-5.0-2b/granite-speech-5.0-2b/) | — |
+| CohereLabs/cohere-transcribe-2.0-vllm | bf16³ | voxpopuli-de | 9.37 | [8.73, 10.13] | 6.43 | 1968 | 87.50 | [83.61, 91.09] | 360 | 0 | 0.00 | [2026-12](./artifacts/2026-12-campaign-cohere-transcribe-2.0/cohere-transcribe-2.0/) | — |
 | primeline/parakeet-primeline | fp32 | voxpopuli-de | 10.52 | [9.85, 11.27] | 7.00 | 1968 | 83.89 | [79.59, 87.96] | 360 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-primeline-parakeet/primeline-parakeet/) | — |
 | PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 | int8 int8-w8a16-marlin, TP 2 | voxpopuli-de | 10.64 | [9.98, 11.40] | 8.13 | 1968 | 73.89 | [68.44, 79.18] | 360 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16/nemotron-3.5-transcribe-30b-a4b-w8a16/) | — |
 | RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic | fp8-e4m3 fp8-w8a16-marlin, TP 2 | voxpopuli-de | 11.03 | [10.39, 11.75] | 7.40 | 1968 | 88.33 | [84.43, 91.83] | 360 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-small-24b-2507-fp8/voxtral-small-24b-2507-fp8/) | — |
@@ -554,10 +573,11 @@ taken from the recipe. Their summaries were completed by
 
 #### `spc-test`
 
-BLEU (headline for translation-shaped sets; WER beside it is a floor): openai/whisper-large-v3 55.43, openai/whisper-large-v3-turbo 54.00, RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic 53.38, CohereLabs/cohere-transcribe-03-2026 53.37, primeline/whisper-large-v3-german 53.32, primeline/whisper-large-v3-turbo-german 50.94, mistralai/Voxtral-Mini-3B-2507 50.27, moonshine-ai/moonshine-streaming-small-de 49.74, primeline/parakeet-primeline 47.49, nvidia/parakeet-tdt-0.6b-v3 44.70, nvidia/nemotron-labs-unified-asr-0.6b 39.63, Qwen/Qwen3-ASR-1.7B 39.32, PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 35.85, mistralai/Voxtral-Mini-4B-Realtime-2602 32.38, nvidia/canary-1b-v2 30.39, OpenMOSS-Team/MOSS-Transcribe-Diarize 30.31, microsoft/VibeVoice-ASR-HF 25.78, microsoft/Phi-4-multimodal-instruct 20.18, ibm-granite/granite-speech-5.0-470m-turboctc 17.22, nvidia/nemotron-3.5-asr-streaming-0.6b 11.00, ibm-granite/granite-speech-5.0-2b 7.03, ibm-granite/granite-speech-4.1-2b-plus 2.05.
+BLEU (headline for translation-shaped sets; WER beside it is a floor): CohereLabs/cohere-transcribe-2.0-vllm 57.79, openai/whisper-large-v3 55.43, openai/whisper-large-v3-turbo 54.00, RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic 53.38, CohereLabs/cohere-transcribe-03-2026 53.37, primeline/whisper-large-v3-german 53.32, primeline/whisper-large-v3-turbo-german 50.94, mistralai/Voxtral-Mini-3B-2507 50.27, moonshine-ai/moonshine-streaming-small-de 49.74, primeline/parakeet-primeline 47.49, nvidia/parakeet-tdt-0.6b-v3 44.70, nvidia/nemotron-labs-unified-asr-0.6b 39.63, Qwen/Qwen3-ASR-1.7B 39.32, PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 35.85, mistralai/Voxtral-Mini-4B-Realtime-2602 32.38, nvidia/canary-1b-v2 30.39, OpenMOSS-Team/MOSS-Transcribe-Diarize 30.31, microsoft/VibeVoice-ASR-HF 25.78, microsoft/Phi-4-multimodal-instruct 20.18, ibm-granite/granite-speech-5.0-470m-turboctc 17.22, nvidia/nemotron-3.5-asr-streaming-0.6b 11.00, ibm-granite/granite-speech-5.0-2b 7.03, ibm-granite/granite-speech-4.1-2b-plus 2.05.
 
 | model | precision | dataset | WER strict % | 95 % CI | CER % | n | numbers hit % | 95 % CI | numbers | loops | loop edits % | run | flozi ref WER |
 |-------|-----------|---------|------------:|--------:|------:|--:|--------------:|--------:|--------:|------:|-------------:|-----|--------------:|
+| CohereLabs/cohere-transcribe-2.0-vllm | bf16³ | spc-test | 27.20 | [26.47, 27.91] | 17.20 | 3332 | 87.29 | [84.01, 90.43] | 598 | 0 | 0.00 | [2026-12](./artifacts/2026-12-campaign-cohere-transcribe-2.0/cohere-transcribe-2.0/) | — |
 | openai/whisper-large-v3 | not recorded² | spc-test | 29.30 | [28.54, 30.03] | 18.21 | 3332 | 88.96 | [85.99, 91.77] | 598 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-openai-whisper-large-v3/openai-whisper-large-v3/) | — |
 | openai/whisper-large-v3-turbo | fp16 | spc-test | 30.00 | [29.27, 30.74] | 18.34 | 3332 | 86.45 | [83.17, 89.61] | 598 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-openai-whisper-large-v3-turbo/openai-whisper-large-v3-turbo/) | — |
 | RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic | fp8-e4m3 fp8-w8a16-marlin, TP 2 | spc-test | 30.81 | [30.04, 31.56] | 18.94 | 3332 | 88.80 | [85.85, 91.65] | 598 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-small-24b-2507-fp8/voxtral-small-24b-2507-fp8/) | — |
@@ -583,11 +603,12 @@ BLEU (headline for translation-shaped sets; WER beside it is a floor): openai/wh
 
 #### `fhnw-all-dialects`
 
-BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic 58.70, openai/whisper-large-v3 58.18, mistralai/Voxtral-Mini-3B-2507 55.89, openai/whisper-large-v3-turbo 54.65, primeline/whisper-large-v3-german 51.61, CohereLabs/cohere-transcribe-03-2026 51.07, primeline/whisper-large-v3-turbo-german 48.81, primeline/parakeet-primeline 48.73, moonshine-ai/moonshine-streaming-small-de 48.65, Qwen/Qwen3-ASR-1.7B 44.29, nvidia/parakeet-tdt-0.6b-v3 43.45, nvidia/nemotron-labs-unified-asr-0.6b 41.87, PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 34.82, mistralai/Voxtral-Mini-4B-Realtime-2602 32.58, OpenMOSS-Team/MOSS-Transcribe-Diarize 30.06, nvidia/canary-1b-v2 29.77, microsoft/VibeVoice-ASR-HF 24.63, microsoft/Phi-4-multimodal-instruct 24.28, ibm-granite/granite-speech-5.0-470m-turboctc 21.36, nvidia/nemotron-3.5-asr-streaming-0.6b 8.73, ibm-granite/granite-speech-5.0-2b 7.84, ibm-granite/granite-speech-4.1-2b-plus 6.50.
+BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic 58.70, openai/whisper-large-v3 58.18, CohereLabs/cohere-transcribe-2.0-vllm 58.13, mistralai/Voxtral-Mini-3B-2507 55.89, openai/whisper-large-v3-turbo 54.65, primeline/whisper-large-v3-german 51.61, CohereLabs/cohere-transcribe-03-2026 51.07, primeline/whisper-large-v3-turbo-german 48.81, primeline/parakeet-primeline 48.73, moonshine-ai/moonshine-streaming-small-de 48.65, Qwen/Qwen3-ASR-1.7B 44.29, nvidia/parakeet-tdt-0.6b-v3 43.45, nvidia/nemotron-labs-unified-asr-0.6b 41.87, PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 34.82, mistralai/Voxtral-Mini-4B-Realtime-2602 32.58, OpenMOSS-Team/MOSS-Transcribe-Diarize 30.06, nvidia/canary-1b-v2 29.77, microsoft/VibeVoice-ASR-HF 24.63, microsoft/Phi-4-multimodal-instruct 24.28, ibm-granite/granite-speech-5.0-470m-turboctc 21.36, nvidia/nemotron-3.5-asr-streaming-0.6b 8.73, ibm-granite/granite-speech-5.0-2b 7.84, ibm-granite/granite-speech-4.1-2b-plus 6.50.
 
 | model | precision | dataset | WER strict % | 95 % CI | CER % | n | numbers hit % | 95 % CI | numbers | loops | loop edits % | run | flozi ref WER |
 |-------|-----------|---------|------------:|--------:|------:|--:|--------------:|--------:|--------:|------:|-------------:|-----|--------------:|
 | openai/whisper-large-v3 | not recorded² | fhnw-all-dialects | 23.77 | [23.01, 24.56] | 12.97 | 2875 | 95.80 | [91.74, 99.15] | 119 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-openai-whisper-large-v3/openai-whisper-large-v3/) | — |
+| CohereLabs/cohere-transcribe-2.0-vllm | bf16³ | fhnw-all-dialects | 24.50 | [23.74, 25.28] | 14.20 | 2875 | 94.96 | [90.60, 98.36] | 119 | 0 | 0.00 | [2026-12](./artifacts/2026-12-campaign-cohere-transcribe-2.0/cohere-transcribe-2.0/) | — |
 | RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic | fp8-e4m3 fp8-w8a16-marlin, TP 2 | fhnw-all-dialects | 24.77 | [23.97, 25.59] | 14.54 | 2875 | 100.00 | [100.00, 100.00] | 119 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-small-24b-2507-fp8/voxtral-small-24b-2507-fp8/) | — |
 | mistralai/Voxtral-Mini-3B-2507 | not recorded² | fhnw-all-dialects | 26.53 | [25.73, 27.33] | 15.35 | 2875 | 98.32 | [95.69, 100.00] | 119 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-mini-3b-2507/voxtral-mini-3b-2507/) | — |
 | openai/whisper-large-v3-turbo | fp16 | fhnw-all-dialects | 26.60 | [25.79, 27.42] | 14.02 | 2875 | 95.80 | [91.74, 99.16] | 119 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-openai-whisper-large-v3-turbo/openai-whisper-large-v3-turbo/) | — |
@@ -612,12 +633,13 @@ BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/
 
 #### `xsid-bar`
 
-BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic 20.94, openai/whisper-large-v3 20.55, Qwen/Qwen3-ASR-1.7B 19.40, openai/whisper-large-v3-turbo 18.82, mistralai/Voxtral-Mini-3B-2507 18.54, mistralai/Voxtral-Mini-4B-Realtime-2602 18.23, nvidia/canary-1b-v2 18.17, primeline/parakeet-primeline 17.70, microsoft/Phi-4-multimodal-instruct 17.55, PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 17.40, nvidia/nemotron-labs-unified-asr-0.6b 17.08, primeline/whisper-large-v3-turbo-german 17.03, microsoft/VibeVoice-ASR-HF 16.79, nvidia/parakeet-tdt-0.6b-v3 16.61, primeline/whisper-large-v3-german 16.34, CohereLabs/cohere-transcribe-03-2026 16.28, moonshine-ai/moonshine-streaming-small-de 16.14, ibm-granite/granite-speech-5.0-470m-turboctc 14.22, OpenMOSS-Team/MOSS-Transcribe-Diarize 13.00, nvidia/nemotron-3.5-asr-streaming-0.6b 10.87, ibm-granite/granite-speech-5.0-2b 2.73, ibm-granite/granite-speech-4.1-2b-plus 2.57.
+BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic 20.94, openai/whisper-large-v3 20.55, CohereLabs/cohere-transcribe-2.0-vllm 19.89, Qwen/Qwen3-ASR-1.7B 19.40, openai/whisper-large-v3-turbo 18.82, mistralai/Voxtral-Mini-3B-2507 18.54, mistralai/Voxtral-Mini-4B-Realtime-2602 18.23, nvidia/canary-1b-v2 18.17, primeline/parakeet-primeline 17.70, microsoft/Phi-4-multimodal-instruct 17.55, PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 17.40, nvidia/nemotron-labs-unified-asr-0.6b 17.08, primeline/whisper-large-v3-turbo-german 17.03, microsoft/VibeVoice-ASR-HF 16.79, nvidia/parakeet-tdt-0.6b-v3 16.61, primeline/whisper-large-v3-german 16.34, CohereLabs/cohere-transcribe-03-2026 16.28, moonshine-ai/moonshine-streaming-small-de 16.14, ibm-granite/granite-speech-5.0-470m-turboctc 14.22, OpenMOSS-Team/MOSS-Transcribe-Diarize 13.00, nvidia/nemotron-3.5-asr-streaming-0.6b 10.87, ibm-granite/granite-speech-5.0-2b 2.73, ibm-granite/granite-speech-4.1-2b-plus 2.57.
 
 | model | precision | dataset | WER strict % | 95 % CI | CER % | n | numbers hit % | 95 % CI | numbers | loops | loop edits % | run | flozi ref WER |
 |-------|-----------|---------|------------:|--------:|------:|--:|--------------:|--------:|--------:|------:|-------------:|-----|--------------:|
 | RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic | fp8-e4m3 fp8-w8a16-marlin, TP 2 | xsid-bar | 59.14 | [57.23, 61.07] | 40.94 | 800 | 68.80 | [62.81, 74.58] | 250 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-small-24b-2507-fp8/voxtral-small-24b-2507-fp8/) | — |
 | Qwen/Qwen3-ASR-1.7B | not recorded² | xsid-bar | 59.39 | [57.48, 61.28] | 41.92 | 800 | 60.80 | [54.72, 66.67] | 250 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-qwen3-asr-1.7b/qwen3-asr-1.7b/) | — |
+| CohereLabs/cohere-transcribe-2.0-vllm | bf16³ | xsid-bar | 59.72 | [57.84, 61.61] | 41.12 | 800 | 59.60 | [53.39, 65.85] | 250 | 0 | 0.00 | [2026-12](./artifacts/2026-12-campaign-cohere-transcribe-2.0/cohere-transcribe-2.0/) | — |
 | openai/whisper-large-v3 | not recorded² | xsid-bar | 60.82 | [58.95, 62.68] | 41.10 | 800 | 70.40 | [64.63, 75.98] | 250 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-openai-whisper-large-v3/openai-whisper-large-v3/) | — |
 | mistralai/Voxtral-Mini-3B-2507 | not recorded² | xsid-bar | 60.89 | [58.99, 62.79] | 42.28 | 800 | 68.00 | [62.10, 73.68] | 250 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-mini-3b-2507/voxtral-mini-3b-2507/) | — |
 | microsoft/Phi-4-multimodal-instruct | not recorded² | xsid-bar | 61.55 | [59.74, 63.36] | 42.82 | 800 | 56.40 | [50.20, 62.65] | 250 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-phi-4-multimodal/phi-4-multimodal/) | — |
@@ -643,6 +665,7 @@ BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/
 
 | model | precision | dataset | WER strict % | 95 % CI | CER % | n | numbers hit % | 95 % CI | numbers | loops | loop edits % | run | flozi ref WER |
 |-------|-----------|---------|------------:|--------:|------:|--:|--------------:|--------:|--------:|------:|-------------:|-----|--------------:|
+| CohereLabs/cohere-transcribe-2.0-vllm | bf16³ | xsid-de-control | 6.97 | [5.97, 8.02] | 7.12 | 800 | 79.20 | [74.07, 84.00] | 250 | 0 | 0.00 | [2026-12](./artifacts/2026-12-campaign-cohere-transcribe-2.0/cohere-transcribe-2.0/) | — |
 | RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic | fp8-e4m3 fp8-w8a16-marlin, TP 2 | xsid-de-control | 8.23 | [7.15, 9.37] | 6.83 | 800 | 91.60 | [88.07, 94.84] | 250 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-voxtral-small-24b-2507-fp8/voxtral-small-24b-2507-fp8/) | — |
 | openai/whisper-large-v3 | not recorded² | xsid-de-control | 8.47 | [7.37, 9.62] | 6.63 | 800 | 89.60 | [85.66, 93.18] | 250 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-openai-whisper-large-v3/openai-whisper-large-v3/) | — |
 | CohereLabs/cohere-transcribe-03-2026 | not recorded² | xsid-de-control | 8.89 | [7.72, 10.10] | 8.56 | 800 | 77.20 | [72.09, 82.00] | 250 | 0 | 0.00 | [2026-11](./artifacts/2026-11-campaign-cohere-transcribe-03-2026/cohere-transcribe-03-2026/) | — |
@@ -671,6 +694,7 @@ BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/
 | model | parallel | hardware | fleurs | avemio-german-mixed-test | mls-de | voxpopuli-de | spc-test | fhnw-all-dialects | xsid-bar | xsid-de-control |
 |-------|---------:|----------|------:|------:|------:|------:|------:|------:|------:|------:|
 | CohereLabs/cohere-transcribe-03-2026 | 8 | 1x RTX 3090, driver 580.178.04 | 277.3 | 244.5 | 242.2 | 215.8 | 191.5 | 244.2 | 123.9 | 126.0 |
+| CohereLabs/cohere-transcribe-2.0-vllm | 8 | 1x RTX 3090, driver 615.71.09³ | 298.7 | 281.8 | 347.5 | 297.2 | 286.3 | 369.5 | 203.1 | 173.1 |
 | ibm-granite/granite-speech-4.1-2b-plus | 8 | 1x RTX 3090, driver 580.178.04 | 166.7 | 151.6 | 157.4 | 130.5 | 69.5 | 157.8 | 93.8 | 91.7 |
 | ibm-granite/granite-speech-5.0-2b | 8 | 1x RTX 3090, driver 615.71.09 | 173.2 | 183.4 | 152.9 | 83.1 | 73.8 | 100.7 | 70.1 | 68.6 |
 | ibm-granite/granite-speech-5.0-470m-turboctc | 4 | 1x RTX 3090, driver 615.71.09 | 913.2 | 520.4 | 588.4 | 648.4 | 403.0 | 255.5 | 161.3 | 193.6 |
@@ -698,6 +722,7 @@ BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/
 | model | raven.eval commit | engine | recipe sha256 (first 10) | precision source |
 |-------|-------------------|--------|--------------------------|------------------|
 | CohereLabs/cohere-transcribe-03-2026 | `f25c72ed` | vllm 0.33.0 | `8403015c83` | recipe (`serving/recipes.toml`)² |
+| CohereLabs/cohere-transcribe-2.0-vllm | `086140b3` | vllm 0.35.0rc1.dev664+g3f413d244 | `966adb3484` | recorded |
 | ibm-granite/granite-speech-4.1-2b-plus | `f25c72ed` | vllm 0.33.0 | `512bf402d0` | recipe (`serving/recipes.toml`)² |
 | ibm-granite/granite-speech-5.0-2b | `b0f6b6f7` | vllm 0.33.0 | `8c27e5884b` | recorded |
 | ibm-granite/granite-speech-5.0-470m-turboctc | `b0f6b6f7` | transformers 5.20.2 (torch 2.14.0+cu130) | `d8ce3611c0` | recorded |
@@ -727,6 +752,7 @@ BLEU (headline for translation-shaped sets; WER beside it is a floor): RedHatAI/
 | model | fleurs | avemio-german-mixed-test | mls-de | voxpopuli-de | spc-test | fhnw-all-dialects | xsid-bar | xsid-de-control | total |
 |-------|------:|------:|------:|------:|------:|------:|------:|------:|------:|
 | CohereLabs/cohere-transcribe-03-2026 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| CohereLabs/cohere-transcribe-2.0-vllm | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | ibm-granite/granite-speech-4.1-2b-plus | 0 | 0 | 0 | 1 | 119 | 1 | 0 | 0 | 121 |
 | ibm-granite/granite-speech-5.0-2b | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | ibm-granite/granite-speech-5.0-470m-turboctc | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
