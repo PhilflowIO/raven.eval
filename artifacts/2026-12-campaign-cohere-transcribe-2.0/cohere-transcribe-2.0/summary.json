@@ -1,0 +1,977 @@
+{
+  "schema_version": 2,
+  "model_id": "CohereLabs/cohere-transcribe-2.0-vllm",
+  "label": "cohere-transcribe-2.0",
+  "adapter": "vllm_openai",
+  "model_revision": null,
+  "limit_per_subset": null,
+  "output_format": null,
+  "results": [
+    {
+      "subset": "xsid-de-control",
+      "n_samples": 800,
+      "n_attempted": 800,
+      "n_ok": 800,
+      "n_failed": 0,
+      "n_dropped": 0,
+      "dropped_by_reason": {},
+      "dataset_revision": "0.2",
+      "dataset_sha256": null,
+      "wer_pct": 6.9694,
+      "wer_filler_tolerant_pct": 6.9694,
+      "cer_pct": 7.1165,
+      "entity_hit_rate_pct": 79.2,
+      "n_entities": 250,
+      "n_utterances_with_entities": 214,
+      "n_runaway": 0,
+      "runaway_pct": 0.0,
+      "runaway_edit_share_pct": 0.0,
+      "flozi_reference_wer": null,
+      "drift_pct_vs_flozi": null,
+      "throughput": {
+        "passes": [
+          {
+            "started_at": "2026-12-12T20:45:36.220Z",
+            "finished_at": "2026-12-12T20:45:52.019Z",
+            "wall_s": 15.799,
+            "n_requests": 800,
+            "n_ok": 800,
+            "audio_s": 2734.76,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": false,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          }
+        ],
+        "total_wall_s": 15.799,
+        "total_audio_s": 2734.76,
+        "n_ok": 800,
+        "rtfx": 173.097,
+        "utterances_per_s": 50.6361,
+        "concurrency": 8,
+        "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+        "comparable": true,
+        "comparable_reason": null
+      },
+      "serving": {
+        "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+        "recipe": {
+          "id": "cohere-transcribe-2.0",
+          "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+        },
+        "batching": {
+          "max_num_seqs": 16
+        },
+        "decoding": {
+          "mode": "greedy",
+          "max_tokens": 1024,
+          "language_forced": true,
+          "transcript_mode": "verbatim"
+        },
+        "precision": {
+          "weights": "bf16",
+          "activations": "bf16",
+          "scheme": "none",
+          "tensor_parallel": 1,
+          "checkpoint": {
+            "source": "published",
+            "dtype": "bf16"
+          }
+        }
+      }
+    },
+    {
+      "subset": "avemio-german-mixed-test",
+      "n_samples": 9799,
+      "n_attempted": 9799,
+      "n_ok": 9799,
+      "n_failed": 0,
+      "n_dropped": 0,
+      "dropped_by_reason": {},
+      "dataset_revision": "17bcbc196567bca7eae3e94942588b5678fd748e",
+      "dataset_sha256": null,
+      "wer_pct": 2.2301,
+      "wer_filler_tolerant_pct": 2.229,
+      "cer_pct": 3.0713,
+      "entity_hit_rate_pct": 96.2759,
+      "n_entities": 725,
+      "n_utterances_with_entities": 605,
+      "n_runaway": 0,
+      "runaway_pct": 0.0,
+      "runaway_edit_share_pct": 0.0,
+      "flozi_reference_wer": null,
+      "drift_pct_vs_flozi": null,
+      "throughput": {
+        "passes": [
+          {
+            "started_at": "2026-12-12T19:52:09.436Z",
+            "finished_at": "2026-12-12T19:57:47.847Z",
+            "wall_s": 338.411,
+            "n_requests": 9799,
+            "n_ok": 9799,
+            "audio_s": 95357.552,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": false,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          }
+        ],
+        "total_wall_s": 338.411,
+        "total_audio_s": 95357.552,
+        "n_ok": 9799,
+        "rtfx": 281.7803,
+        "utterances_per_s": 28.9559,
+        "concurrency": 8,
+        "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+        "comparable": true,
+        "comparable_reason": null
+      },
+      "serving": {
+        "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+        "recipe": {
+          "id": "cohere-transcribe-2.0",
+          "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+        },
+        "batching": {
+          "max_num_seqs": 16
+        },
+        "decoding": {
+          "mode": "greedy",
+          "max_tokens": 1024,
+          "language_forced": true,
+          "transcript_mode": "verbatim"
+        },
+        "precision": {
+          "weights": "bf16",
+          "activations": "bf16",
+          "scheme": "none",
+          "tensor_parallel": 1,
+          "checkpoint": {
+            "source": "published",
+            "dtype": "bf16"
+          }
+        }
+      }
+    },
+    {
+      "subset": "fhnw-all-dialects",
+      "n_samples": 2875,
+      "n_attempted": 2875,
+      "n_ok": 2875,
+      "n_failed": 0,
+      "n_dropped": 0,
+      "dropped_by_reason": {},
+      "dataset_revision": null,
+      "dataset_sha256": "7ca2492143b6d418ca42d6407f939ce8d2c53f66999e05906931ccefe6ff3148",
+      "wer_pct": 24.4986,
+      "wer_filler_tolerant_pct": 24.5066,
+      "cer_pct": 14.2025,
+      "entity_hit_rate_pct": 94.958,
+      "n_entities": 119,
+      "n_utterances_with_entities": 107,
+      "n_runaway": 0,
+      "runaway_pct": 0.0,
+      "runaway_edit_share_pct": 0.0,
+      "flozi_reference_wer": null,
+      "drift_pct_vs_flozi": null,
+      "throughput": {
+        "passes": [
+          {
+            "started_at": "2026-12-12T20:44:15.497Z",
+            "finished_at": "2026-12-12T20:45:17.643Z",
+            "wall_s": 62.146,
+            "n_requests": 2875,
+            "n_ok": 2875,
+            "audio_s": 22961.622,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": false,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          }
+        ],
+        "total_wall_s": 62.146,
+        "total_audio_s": 22961.622,
+        "n_ok": 2875,
+        "rtfx": 369.4787,
+        "utterances_per_s": 46.262,
+        "concurrency": 8,
+        "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+        "comparable": true,
+        "comparable_reason": null
+      },
+      "serving": {
+        "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+        "recipe": {
+          "id": "cohere-transcribe-2.0",
+          "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+        },
+        "batching": {
+          "max_num_seqs": 16
+        },
+        "decoding": {
+          "mode": "greedy",
+          "max_tokens": 1024,
+          "language_forced": true,
+          "transcript_mode": "verbatim"
+        },
+        "precision": {
+          "weights": "bf16",
+          "activations": "bf16",
+          "scheme": "none",
+          "tensor_parallel": 1,
+          "checkpoint": {
+            "source": "published",
+            "dtype": "bf16"
+          }
+        }
+      }
+    },
+    {
+      "subset": "fleurs",
+      "n_samples": 862,
+      "n_attempted": 862,
+      "n_ok": 862,
+      "n_failed": 0,
+      "n_dropped": 0,
+      "dropped_by_reason": {},
+      "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+      "dataset_sha256": null,
+      "wer_pct": 2.5612,
+      "wer_filler_tolerant_pct": 2.562,
+      "cer_pct": 1.5175,
+      "entity_hit_rate_pct": 86.5772,
+      "n_entities": 298,
+      "n_utterances_with_entities": 207,
+      "n_runaway": 0,
+      "runaway_pct": 0.0,
+      "runaway_edit_share_pct": 0.0,
+      "flozi_reference_wer": null,
+      "drift_pct_vs_flozi": null,
+      "throughput": {
+        "passes": [
+          {
+            "started_at": "2026-12-12T19:57:57.408Z",
+            "finished_at": "2026-12-12T19:58:35.401Z",
+            "wall_s": 37.992,
+            "n_requests": 862,
+            "n_ok": 862,
+            "audio_s": 11349.3,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": false,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          }
+        ],
+        "total_wall_s": 37.992,
+        "total_audio_s": 11349.3,
+        "n_ok": 862,
+        "rtfx": 298.7287,
+        "utterances_per_s": 22.689,
+        "concurrency": 8,
+        "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+        "comparable": true,
+        "comparable_reason": null
+      },
+      "serving": {
+        "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+        "recipe": {
+          "id": "cohere-transcribe-2.0",
+          "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+        },
+        "batching": {
+          "max_num_seqs": 16
+        },
+        "decoding": {
+          "mode": "greedy",
+          "max_tokens": 1024,
+          "language_forced": true,
+          "transcript_mode": "verbatim"
+        },
+        "precision": {
+          "weights": "bf16",
+          "activations": "bf16",
+          "scheme": "none",
+          "tensor_parallel": 1,
+          "checkpoint": {
+            "source": "published",
+            "dtype": "bf16"
+          }
+        }
+      }
+    },
+    {
+      "subset": "mls-de",
+      "n_samples": 3394,
+      "n_attempted": 3394,
+      "n_ok": 3394,
+      "n_failed": 0,
+      "n_dropped": 0,
+      "dropped_by_reason": {},
+      "dataset_revision": "2e83e61823b4c47dcbcb1980bb88601274127609",
+      "dataset_sha256": null,
+      "wer_pct": 2.5656,
+      "wer_filler_tolerant_pct": 2.5653,
+      "cer_pct": 5.2549,
+      "entity_hit_rate_pct": 88.3227,
+      "n_entities": 471,
+      "n_utterances_with_entities": 350,
+      "n_runaway": 2,
+      "runaway_pct": 0.0589,
+      "runaway_edit_share_pct": 0.6406,
+      "flozi_reference_wer": null,
+      "drift_pct_vs_flozi": null,
+      "throughput": {
+        "passes": [
+          {
+            "started_at": "2026-12-12T19:58:37.221Z",
+            "finished_at": "2026-12-12T20:00:11.976Z",
+            "wall_s": 94.755,
+            "n_requests": 2123,
+            "n_ok": 2123,
+            "audio_s": 31820.484,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": true,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          },
+          {
+            "started_at": "2026-12-12T20:15:50.507Z",
+            "finished_at": "2026-12-12T20:16:42.478Z",
+            "wall_s": 51.971,
+            "n_requests": 1236,
+            "n_ok": 1236,
+            "audio_s": 19096.467,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": true,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          },
+          {
+            "started_at": "2026-12-12T20:30:04.203Z",
+            "finished_at": "2026-12-12T20:30:05.569Z",
+            "wall_s": 1.366,
+            "n_requests": 35,
+            "n_ok": 35,
+            "audio_s": 537.931,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": false,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          }
+        ],
+        "total_wall_s": 148.092,
+        "total_audio_s": 51454.882,
+        "n_ok": 3394,
+        "rtfx": 347.4521,
+        "utterances_per_s": 22.9182,
+        "concurrency": 8,
+        "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+        "comparable": true,
+        "comparable_reason": null
+      },
+      "serving": {
+        "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+        "recipe": {
+          "id": "cohere-transcribe-2.0",
+          "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+        },
+        "batching": {
+          "max_num_seqs": 16
+        },
+        "decoding": {
+          "mode": "greedy",
+          "max_tokens": 1024,
+          "language_forced": true,
+          "transcript_mode": "verbatim"
+        },
+        "precision": {
+          "weights": "bf16",
+          "activations": "bf16",
+          "scheme": "none",
+          "tensor_parallel": 1,
+          "checkpoint": {
+            "source": "published",
+            "dtype": "bf16"
+          }
+        }
+      }
+    },
+    {
+      "subset": "spc-test",
+      "n_samples": 3332,
+      "n_attempted": 3332,
+      "n_ok": 3332,
+      "n_failed": 0,
+      "n_dropped": 0,
+      "dropped_by_reason": {},
+      "dataset_revision": "48c389fb6b88c8e80f03273a677a422729183e06",
+      "dataset_sha256": null,
+      "wer_pct": 27.1982,
+      "wer_filler_tolerant_pct": 27.1058,
+      "cer_pct": 17.2015,
+      "entity_hit_rate_pct": 87.291,
+      "n_entities": 598,
+      "n_utterances_with_entities": 428,
+      "n_runaway": 0,
+      "runaway_pct": 0.0,
+      "runaway_edit_share_pct": 0.0,
+      "flozi_reference_wer": null,
+      "drift_pct_vs_flozi": null,
+      "throughput": {
+        "passes": [
+          {
+            "started_at": "2026-12-12T20:42:56.485Z",
+            "finished_at": "2026-12-12T20:44:12.191Z",
+            "wall_s": 75.707,
+            "n_requests": 3332,
+            "n_ok": 3332,
+            "audio_s": 21676.184,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": false,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          }
+        ],
+        "total_wall_s": 75.707,
+        "total_audio_s": 21676.184,
+        "n_ok": 3332,
+        "rtfx": 286.3168,
+        "utterances_per_s": 44.0118,
+        "concurrency": 8,
+        "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+        "comparable": true,
+        "comparable_reason": null
+      },
+      "serving": {
+        "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+        "recipe": {
+          "id": "cohere-transcribe-2.0",
+          "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+        },
+        "batching": {
+          "max_num_seqs": 16
+        },
+        "decoding": {
+          "mode": "greedy",
+          "max_tokens": 1024,
+          "language_forced": true,
+          "transcript_mode": "verbatim"
+        },
+        "precision": {
+          "weights": "bf16",
+          "activations": "bf16",
+          "scheme": "none",
+          "tensor_parallel": 1,
+          "checkpoint": {
+            "source": "published",
+            "dtype": "bf16"
+          }
+        }
+      }
+    },
+    {
+      "subset": "voxpopuli-de",
+      "n_samples": 1968,
+      "n_attempted": 1968,
+      "n_ok": 1968,
+      "n_failed": 0,
+      "n_dropped": 0,
+      "dropped_by_reason": {},
+      "dataset_revision": "42f01879c780b4a2e90ec0b4f616c2ece526e4f1",
+      "dataset_sha256": null,
+      "wer_pct": 9.3742,
+      "wer_filler_tolerant_pct": 9.0272,
+      "cer_pct": 6.4312,
+      "entity_hit_rate_pct": 87.5,
+      "n_entities": 360,
+      "n_utterances_with_entities": 246,
+      "n_runaway": 0,
+      "runaway_pct": 0.0,
+      "runaway_edit_share_pct": 0.0,
+      "flozi_reference_wer": null,
+      "drift_pct_vs_flozi": null,
+      "throughput": {
+        "passes": [
+          {
+            "started_at": "2026-12-12T20:30:09.013Z",
+            "finished_at": "2026-12-12T20:30:26.221Z",
+            "wall_s": 17.208,
+            "n_requests": 530,
+            "n_ok": 530,
+            "audio_s": 4572.217,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": true,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          },
+          {
+            "started_at": "2026-12-12T20:42:11.439Z",
+            "finished_at": "2026-12-12T20:42:53.863Z",
+            "wall_s": 42.423,
+            "n_requests": 1438,
+            "n_ok": 1438,
+            "audio_s": 13152.01,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": false,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          }
+        ],
+        "total_wall_s": 59.631,
+        "total_audio_s": 17724.227,
+        "n_ok": 1968,
+        "rtfx": 297.2318,
+        "utterances_per_s": 33.003,
+        "concurrency": 8,
+        "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+        "comparable": true,
+        "comparable_reason": null
+      },
+      "serving": {
+        "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+        "recipe": {
+          "id": "cohere-transcribe-2.0",
+          "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+        },
+        "batching": {
+          "max_num_seqs": 16
+        },
+        "decoding": {
+          "mode": "greedy",
+          "max_tokens": 1024,
+          "language_forced": true,
+          "transcript_mode": "verbatim"
+        },
+        "precision": {
+          "weights": "bf16",
+          "activations": "bf16",
+          "scheme": "none",
+          "tensor_parallel": 1,
+          "checkpoint": {
+            "source": "published",
+            "dtype": "bf16"
+          }
+        }
+      }
+    },
+    {
+      "subset": "xsid-bar",
+      "n_samples": 800,
+      "n_attempted": 800,
+      "n_ok": 800,
+      "n_failed": 0,
+      "n_dropped": 0,
+      "dropped_by_reason": {},
+      "dataset_revision": "0.2",
+      "dataset_sha256": null,
+      "wer_pct": 59.7205,
+      "wer_filler_tolerant_pct": 59.6507,
+      "cer_pct": 41.1161,
+      "entity_hit_rate_pct": 59.6,
+      "n_entities": 250,
+      "n_utterances_with_entities": 214,
+      "n_runaway": 0,
+      "runaway_pct": 0.0,
+      "runaway_edit_share_pct": 0.0,
+      "flozi_reference_wer": null,
+      "drift_pct_vs_flozi": null,
+      "throughput": {
+        "passes": [
+          {
+            "started_at": "2026-12-12T20:45:21.356Z",
+            "finished_at": "2026-12-12T20:45:34.608Z",
+            "wall_s": 13.252,
+            "n_requests": 800,
+            "n_ok": 800,
+            "audio_s": 2691.08,
+            "concurrency": 8,
+            "adapter": "vllm_openai",
+            "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+            "interrupted": false,
+            "serving": {
+              "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+              "recipe": {
+                "id": "cohere-transcribe-2.0",
+                "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+              },
+              "batching": {
+                "max_num_seqs": 16
+              },
+              "decoding": {
+                "mode": "greedy",
+                "max_tokens": 1024,
+                "language_forced": true,
+                "transcript_mode": "verbatim"
+              },
+              "precision": {
+                "weights": "bf16",
+                "activations": "bf16",
+                "scheme": "none",
+                "tensor_parallel": 1,
+                "checkpoint": {
+                  "source": "published",
+                  "dtype": "bf16"
+                }
+              }
+            }
+          }
+        ],
+        "total_wall_s": 13.252,
+        "total_audio_s": 2691.08,
+        "n_ok": 800,
+        "rtfx": 203.0697,
+        "utterances_per_s": 60.3682,
+        "concurrency": 8,
+        "hardware": "1x NVIDIA GeForce RTX 3090 24GB, driver 615.71.09",
+        "comparable": true,
+        "comparable_reason": null
+      },
+      "serving": {
+        "engine": "vllm 0.35.0rc1.dev664+g3f413d244",
+        "recipe": {
+          "id": "cohere-transcribe-2.0",
+          "sha256": "966adb34849f95e0f60e6f0049c103ee87d71b5b1d82008aaef8f0dc1aed36a8"
+        },
+        "batching": {
+          "max_num_seqs": 16
+        },
+        "decoding": {
+          "mode": "greedy",
+          "max_tokens": 1024,
+          "language_forced": true,
+          "transcript_mode": "verbatim"
+        },
+        "precision": {
+          "weights": "bf16",
+          "activations": "bf16",
+          "scheme": "none",
+          "tensor_parallel": 1,
+          "checkpoint": {
+            "source": "published",
+            "dtype": "bf16"
+          }
+        }
+      }
+    }
+  ],
+  "run_manifest": {
+    "git": {
+      "sha": "086140b371a2383517090424fefc2c3250a7600c",
+      "dirty": false
+    },
+    "uv_lock_sha256": "f92a954b7d17dcfeff41d442ce940c0e3d4c68ca940c6235d3c88d19b826ce11",
+    "python": "3.11.15",
+    "platform": "Linux-6.18.55-1-lts-x86_64-with-glibc2.44",
+    "libraries": {
+      "datasets": "5.0.1",
+      "httpx": "0.28.1",
+      "jiwer": "4.0.0",
+      "modal": null,
+      "num2words": "0.5.14",
+      "numpy": "2.4.6",
+      "pyannote.core": "6.0.1",
+      "pyannote.metrics": "4.1",
+      "raven-eval-core": "0.1.0",
+      "sacrebleu": "2.6.0",
+      "soundfile": "0.14.0",
+      "text2num": "3.0.2",
+      "unidecode": "1.4.0"
+    },
+    "gpu": null,
+    "config_sha256": "c695a05c95896c11d157aeb8ea7442d8afdadd4d6ca38c117ae367516ab561df",
+    "argv": [
+      "python",
+      "-m",
+      "raven_asr.reproduce",
+      "--metric",
+      "wer",
+      "--dataset",
+      "xsid-de-control",
+      "--model",
+      "CohereLabs/cohere-transcribe-2.0-vllm",
+      "--concurrency",
+      "8",
+      "--out",
+      "/mnt/daten/stt-bench/results/CohereLabs__cohere-transcribe-2.0-vllm"
+    ]
+  },
+  "post_hoc": [
+    {
+      "step": "hardware-label-redact",
+      "removed": "the host clause of the hardware label",
+      "files": [
+        "summary.json",
+        "throughput_avemio-german-mixed-test.jsonl",
+        "throughput_fhnw-all-dialects.jsonl",
+        "throughput_fleurs.jsonl",
+        "throughput_mls-de.jsonl",
+        "throughput_spc-test.jsonl",
+        "throughput_voxpopuli-de.jsonl",
+        "throughput_xsid-bar.jsonl",
+        "throughput_xsid-de-control.jsonl"
+      ],
+      "at": "2026-12-12T21:00:16.481Z",
+      "why": "the operator's hardware label named the host; a public artifact names hardware, not infrastructure (raven_asr/throughput.py)"
+    }
+  ]
+}
