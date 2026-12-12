@@ -28,7 +28,7 @@ RECIPES_FILE = SERVING_DIR / "recipes.toml"
 
 #: Engines a recipe may name, and the files each one runs through. A change to
 #: any of them changes what a request goes through, so each is part of the hash
-#: of every recipe on that engine (a recipe with its own ``engine_env`` hashes
+#: of every recipe on that engine (a recipe with its own ``serving_env`` hashes
 #: that environment's requirements instead of the shared ones: engine_files). ``transformers`` is the stand-in server for a
 #: model vLLM cannot load (``vllm/transformers_server.py``, one file for every
 #: such model; the recipe's ``model_class`` says which transformers class loads
@@ -49,14 +49,14 @@ ENGINE_FILES: dict[str, tuple[str, ...]] = {
 #: another: a directory under ``serving/`` whose ``requirements.txt`` the venv
 #: is built from. All vLLM and transformers recipes share ``vllm``, so every
 #: vLLM row of a round answers to one engine version.
-DEFAULT_ENGINE_ENV: dict[str, str] = {"vllm": "vllm", "transformers": "vllm", "nemo": "nemo"}
+DEFAULT_SERVING_ENV: dict[str, str] = {"vllm": "vllm", "transformers": "vllm", "nemo": "nemo"}
 #: The one exception: a vLLM recipe whose model no pinned vLLM release can
-#: serve yet names its own environment (``engine_env``), a sibling directory
+#: serve yet names its own environment (``serving_env``), a sibling directory
 #: ``serving/vllm-<name>/`` with its own exact engine pin. Its rows answer to
 #: that engine, which ``x_raven.engine`` reports; the shared pin stays where it
 #: is for every other model. Fold such a recipe back into ``vllm`` once the
 #: shared pin can serve it.
-_ENGINE_ENV_NAME = re.compile(r"vllm-[a-z0-9]+(?:-[a-z0-9]+)*")
+_SERVING_ENV_NAME = re.compile(r"vllm-[a-z0-9]+(?:-[a-z0-9]+)*")
 #: A requirements line pinning vLLM: ``vllm[...]==<version>`` or
 #: ``vllm[...] @ <wheel URL>`` (a nightly wheel; its file name carries the version).
 _VLLM_PIN = re.compile(r"vllm(?:\[[^\]]*\])?\s*(?:==\s*(?P<version>\S+)|@\s*(?P<url>\S+))")
@@ -73,7 +73,7 @@ ENGINE_KEYS: dict[str, frozenset[str]] = {
     "vllm": frozenset({
         "max_num_seqs", "max_model_len", "trust_remote_code", "args",
         "snapshot_ignore", "serve_from_snapshot", "lora_modules", "vllm_plugins",
-        "engine_env", "notes",
+        "serving_env", "notes",
     }),
     "transformers": frozenset({"model_class", "max_num_seqs", "notes"}),
     "nemo": frozenset({
@@ -372,7 +372,7 @@ def load_recipes(path: Path = RECIPES_FILE) -> dict[str, dict[str, Any]]:
             raise RecipeError(f"recipe {rid!r}: {problem}")
         if problem := _plugins_problem(recipe.get("vllm_plugins", [])):
             raise RecipeError(f"recipe {rid!r}: {problem}")
-        if "engine_env" in recipe and (problem := _engine_env_problem(recipe["engine_env"])):
+        if "serving_env" in recipe and (problem := _serving_env_problem(recipe["serving_env"])):
             raise RecipeError(f"recipe {rid!r}: {problem}")
         model = recipe["model"]
         if model in models:
@@ -418,19 +418,19 @@ def _plugins_problem(plugins: object) -> str:
     return ""
 
 
-def _engine_env_problem(env: object) -> str:
-    """``engine_env`` names an existing ``serving/vllm-<name>/requirements.txt``."""
-    if not isinstance(env, str) or not _ENGINE_ENV_NAME.fullmatch(env):
-        return (f"engine_env must be 'vllm-<name>' (the shared 'vllm' environment is "
+def _serving_env_problem(env: object) -> str:
+    """``serving_env`` names an existing ``serving/vllm-<name>/requirements.txt``."""
+    if not isinstance(env, str) or not _SERVING_ENV_NAME.fullmatch(env):
+        return (f"serving_env must be 'vllm-<name>' (the shared 'vllm' environment is "
                 f"the default and is not named), got {env!r}")
     if not requirements_file(env).is_file():
-        return f"engine_env {env!r}: {requirements_file(env)} does not exist"
+        return f"serving_env {env!r}: {requirements_file(env)} does not exist"
     return ""
 
 
-def engine_env(recipe: dict[str, Any]) -> str:
-    """The serving environment ``recipe`` runs in: its ``engine_env``, else its engine's."""
-    return str(recipe.get("engine_env") or DEFAULT_ENGINE_ENV[recipe["engine"]])
+def serving_env(recipe: dict[str, Any]) -> str:
+    """The serving environment ``recipe`` runs in: its ``serving_env``, else its engine's."""
+    return str(recipe.get("serving_env") or DEFAULT_SERVING_ENV[recipe["engine"]])
 
 
 def requirements_file(env: str) -> Path:
@@ -440,8 +440,8 @@ def requirements_file(env: str) -> Path:
 
 def engine_files(recipe: dict[str, Any]) -> tuple[str, ...]:
     """The files ``recipe`` runs through (ENGINE_FILES), with its own environment's pins."""
-    env = engine_env(recipe)
-    default = f"{DEFAULT_ENGINE_ENV[recipe['engine']]}/requirements.txt"
+    env = serving_env(recipe)
+    default = f"{DEFAULT_SERVING_ENV[recipe['engine']]}/requirements.txt"
     own = f"{env}/requirements.txt"
     return tuple(own if rel == default else rel for rel in ENGINE_FILES[recipe["engine"]])
 

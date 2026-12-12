@@ -1,4 +1,4 @@
-# Environment of ONE recipe: cohere-transcribe-2.0 (recipes.toml, engine_env =
+# Environment of ONE recipe: cohere-transcribe-2.0 (recipes.toml, serving_env =
 # "vllm-cohere2"). Same roles as vllm/requirements.txt (engine, shim), a
 # different engine: no vLLM release serves Cohere Transcribe 2 yet. Its model
 # class (CohereAsrV2 in cohere_asr.py, model_type cohere_asr_v2) and the
@@ -39,7 +39,7 @@
 # vLLM plugin (vllm_plugins is empty, launch.py sets VLLM_PLUGINS="").
 #
 # Retire this environment once a vLLM release carries #73094 and the shared pin
-# moves to it: drop engine_env from the recipe, then delete this directory.
+# moves to it: drop serving_env from the recipe, then delete this directory.
 --extra-index-url https://flashinfer.ai/whl/cu130
 --extra-index-url https://flashinfer.ai/whl
 vllm[audio] @ https://wheels.vllm.ai/3f413d2445a4aa9bb4d985c5b1d9b13480c5a671/vllm-0.35.0rc1.dev664%2Bg3f413d244-cp38-abi3-manylinux_2_28_x86_64.whl#sha256=115c2d540cbfd563fb5736c3446f858cc8b9fa98fe9d62df6d6bc4e4c7c8fce1

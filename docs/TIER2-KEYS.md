@@ -124,7 +124,7 @@ export VLLM_BENCH_URL=http://127.0.0.1:8002/v1
 
 One recipe pins its own engine: Cohere Transcribe 2
 (`CohereLabs/cohere-transcribe-2.0-vllm`) is served by no vLLM release yet, so its
-recipe names `engine_env = "vllm-cohere2"` and runs in a third environment built
+recipe names `serving_env = "vllm-cohere2"` and runs in a third environment built
 from `serving/vllm-cohere2/requirements.txt` (a vLLM main-branch wheel, pinned by
 commit and hash). `python serving/launch.py <model> --env` names the environment
 a recipe needs; the launcher refuses to start a vLLM recipe under an interpreter

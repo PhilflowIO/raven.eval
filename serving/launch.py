@@ -14,7 +14,7 @@
 Run it with the Python of the recipe's serving environment, which ``--env``
 names: a directory under ``serving/`` whose ``requirements.txt`` the venv is
 built from. That is ``nemo`` for NeMo recipes and ``vllm`` for vLLM and
-transformers recipes, unless a vLLM recipe pins its own engine (``engine_env``,
+transformers recipes, unless a vLLM recipe pins its own engine (``serving_env``,
 e.g. ``vllm-cohere2``). The ``vllm`` executable is taken from beside that
 interpreter. A vLLM or transformers recipe refuses to start when the
 interpreter's installed vLLM is not the exact version its environment pins:
@@ -67,7 +67,7 @@ from recipe import (
     FLOAT_FORMATS,
     SERVING_DIR,
     VLLM_SCHEMES,
-    engine_env,
+    serving_env,
     identity,
     load_recipes,
     requirements_file,
@@ -220,7 +220,7 @@ def installed_vllm() -> str | None:
         return None
 
 
-def check_engine_env(recipe: dict[str, Any], installed: str | None) -> None:
+def check_serving_env(recipe: dict[str, Any], installed: str | None) -> None:
     """Refuse unless this interpreter has exactly the vLLM the recipe's environment pins.
 
     ``installed`` is :func:`installed_vllm` of the running interpreter. Only the
@@ -232,7 +232,7 @@ def check_engine_env(recipe: dict[str, Any], installed: str | None) -> None:
     """
     if recipe["engine"] not in ("vllm", "transformers"):
         return
-    env = engine_env(recipe)
+    env = serving_env(recipe)
     want = vllm_pin(env)
     if installed != want:
         raise LaunchError(
@@ -409,7 +409,7 @@ def _main_streaming(args: argparse.Namespace, recipes: dict[str, dict[str, Any]]
     if args.env:
         # The Moonshine stream server has its own venv (moonshine/requirements.txt).
         print("moonshine" if s["protocol"] == "moonshine-voice"
-              else engine_env(streaming.served_recipe(sid, streams, recipes)))
+              else serving_env(streaming.served_recipe(sid, streams, recipes)))
         return 0
     if args.print:
         cmd, extra = build_stream(sid, streams, recipes, env, python=sys.executable)
@@ -419,7 +419,7 @@ def _main_streaming(args: argparse.Namespace, recipes: dict[str, dict[str, Any]]
     served = streaming.served_recipe(sid, streams, recipes)
     try:
         if s["protocol"] == "vllm-realtime":
-            check_engine_env(served, installed_vllm())
+            check_serving_env(served, installed_vllm())
         if s.get("device", "cuda") != "cpu":
             _gpus(env, served["precision"]["tensor_parallel"])
         _disk_floor(served, env)
@@ -466,19 +466,19 @@ def main(argv: list[str] | None = None) -> int:
         print(recipe["engine"])
         return 0
     if args.env:
-        print(engine_env(recipe))
+        print(serving_env(recipe))
         return 0
     if args.identity:
         print(json.dumps(identity(rid)))
         return 0
     if args.print:
         cmd, extra = build(recipe, rid, env, python=sys.executable)
-        print(json.dumps({"recipe": identity(rid), "engine_env": engine_env(recipe),
+        print(json.dumps({"recipe": identity(rid), "serving_env": serving_env(recipe),
                           "argv": cmd, "env": extra}, indent=2))
         return 0
 
     try:
-        check_engine_env(recipe, installed_vllm())
+        check_serving_env(recipe, installed_vllm())
         _gpus(env, recipe["precision"]["tensor_parallel"])
         _disk_floor(recipe, env)
     except LaunchError as exc:

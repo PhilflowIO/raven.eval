@@ -797,7 +797,7 @@ COHERE_2 = "cohere-transcribe-2.0"
 
 
 def test_every_recipe_but_one_runs_in_its_engines_shared_environment() -> None:
-    envs = {rid: recipe.engine_env(r) for rid, r in RECIPES.items()}
+    envs = {rid: recipe.serving_env(r) for rid, r in RECIPES.items()}
     assert {rid for rid, env in envs.items() if env not in ("vllm", "nemo")} == {COHERE_2}
     for rid, r in RECIPES.items():
         if rid != COHERE_2:
@@ -866,7 +866,7 @@ def test_editing_the_own_pin_moves_only_that_recipes_hash(
     ("primeline-parakeet", None),  # NeMo: no vLLM to compare
 ])
 def test_the_right_interpreter_starts_its_recipe(name: str, installed: str | None) -> None:
-    launch.check_engine_env(RECIPES[name], installed)
+    launch.check_serving_env(RECIPES[name], installed)
 
 
 @pytest.mark.parametrize(("name", "installed", "env"), [
@@ -876,7 +876,7 @@ def test_the_right_interpreter_starts_its_recipe(name: str, installed: str | Non
 ])
 def test_the_wrong_interpreter_is_refused(name: str, installed: str | None, env: str) -> None:
     with pytest.raises(launch.LaunchError, match=f"serving environment '{env}'"):
-        launch.check_engine_env(RECIPES[name], installed)
+        launch.check_serving_env(RECIPES[name], installed)
 
 
 def test_launch_refuses_the_wrong_venv_before_anything_starts(
@@ -904,13 +904,13 @@ def test_env_mode_names_the_venv_a_recipe_needs(capsys: pytest.CaptureFixture[st
     ('"nemo"', "vllm-<name>"),
     ('"vllm-does-not-exist"', "does not exist"),
 ])
-def test_an_engine_env_must_name_an_existing_vllm_environment(
+def test_an_serving_env_must_name_an_existing_vllm_environment(
     tmp_path: Path, value: str, match: str
 ) -> None:
     bad = tmp_path / "r.toml"
     bad.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "vllm"\nweights_gb = 1\n'
                    f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
-                   f'{_DECODING["vllm"]}\n{_PRECISION}\nengine_env = {value}\n')
+                   f'{_DECODING["vllm"]}\n{_PRECISION}\nserving_env = {value}\n')
     with pytest.raises(recipe.RecipeError, match=match):
         recipe.load_recipes(bad)
 
@@ -920,7 +920,7 @@ def test_only_vllm_recipes_may_pin_their_own_engine(tmp_path: Path) -> None:
     bad.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "nemo"\nweights_gb = 1\n'
                    f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
                    f'{_DECODING["nemo"]}\n{_PRECISION}\ncheckpoint_file = "m.nemo"\n'
-                   'engine_env = "vllm-cohere2"\n')
+                   'serving_env = "vllm-cohere2"\n')
     with pytest.raises(recipe.RecipeError, match="do not apply"):
         recipe.load_recipes(bad)
 

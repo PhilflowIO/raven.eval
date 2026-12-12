@@ -27,7 +27,7 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
 - **A recipe can pin its own engine** (#149). Until now every vLLM row answered
   to one engine (`serving/vllm/requirements.txt`, vLLM 0.33.0). A model that no
   pinned vLLM release can serve now names its own serving environment
-  (`engine_env`, `serving/vllm-<name>/requirements.txt`); its rows report that
+  (`serving_env`, `serving/vllm-<name>/requirements.txt`); its rows report that
   engine in `x_raven.engine`, its recipe hash covers that environment's pins, and
   `launch.py` refuses to start a vLLM recipe under an interpreter whose vLLM is
   not the one its environment pins. Every other row stays on the shared pin. The
