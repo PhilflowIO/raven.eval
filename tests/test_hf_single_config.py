@@ -10,7 +10,7 @@ identically with ``ImportError: To support decoding audio data, please install
 'torchcodec'`` before the ``decode=False`` cast, which is why they had never
 been run against real data.
 
-No network here: the fixtures stand in for a streamed HF dataset.
+No network here: the fixtures stand in for the split's parquet rows.
 """
 
 from __future__ import annotations
@@ -39,37 +39,45 @@ def _flac_bytes(seconds: float = 0.1, sample_rate: int = 48000) -> bytes:
 
 
 class _FakeDataset:
-    """Stands in for a streamed HF dataset and records the cast it was given."""
+    """Stands in for the split's rows, as the loader's reader yields them."""
 
     def __init__(self, rows: list[dict[str, Any]]) -> None:
         self._rows = rows
-        self.casts: list[tuple[str, Any]] = []
-
-    def cast_column(self, column: str, feature: Any) -> "_FakeDataset":
-        self.casts.append((column, feature))
-        return self
 
     def __iter__(self) -> Any:
         return iter(self._rows)
 
 
 @pytest.mark.parametrize("loader_cls", ALL_LOADERS)
-def test_audio_decoding_is_switched_off_at_load(loader_cls: type) -> None:
-    """The Audio() feature must be cast to ``decode=False`` before iteration."""
-    from datasets import Audio
+def test_an_hf_audio_column_reaches_the_loader_undecoded(
+    loader_cls: type, tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A split written with a decoding ``Audio()`` feature is read as raw bytes.
 
-    loader = loader_cls()
-    ds = _FakeDataset([])
-    loader._disable_audio_decoding(ds)
+    The parquet carries ``datasets``' feature metadata with ``decode=True``, as the
+    Hub's files do. ``datasets`` would decode it through torchcodec while building
+    the row; the loader's reader must hand the raw ``{bytes, path}`` to
+    soundfile instead.
+    """
+    from datasets import Audio, Dataset
 
-    assert len(ds.casts) == 1, "expected exactly one cast_column call"
-    column, feature = ds.casts[0]
-    assert column == loader.audio_column
-    assert isinstance(feature, Audio)
-    assert feature.decode is False, (
-        "decoding must stay off — datasets would otherwise decode via torchcodec "
-        "while building the row, before _decode_audio ever sees the field"
+    from raven_asr.datasets import hf_snapshot
+
+    loader = loader_cls(revision="pin")
+    path = tmp_path / "split.parquet"
+    ds = Dataset.from_dict({
+        loader.audio_column: [{"bytes": _flac_bytes(), "path": "x.flac"}],
+        **{c: ["echter text"] for c in _text_cols(loader)},
+    }).cast_column(loader.audio_column, Audio())
+    assert ds.features[loader.audio_column].decode is True
+    ds.to_parquet(str(path))
+    monkeypatch.setattr(
+        hf_snapshot, "snapshot_paths", lambda *_a, **_kw: [path]
     )
+
+    [sample] = list(loader.iter_samples(loader.subset))
+    assert sample.sample_rate == 48000
+    assert sample.reference == "echter text"
 
 
 @pytest.mark.parametrize("loader_cls", ALL_LOADERS)

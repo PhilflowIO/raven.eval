@@ -20,16 +20,13 @@ from __future__ import annotations
 import io
 from collections.abc import Iterator
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import numpy as np
 import soundfile as sf
 
 from .base import DECODE_ERRORS, DROP_UNDECODABLE, RowTally, Sample
-from .hf_snapshot import local_split, snapshot_paths
-
-if TYPE_CHECKING:  # pragma: no cover
-    from datasets import Dataset, IterableDataset
+from .hf_snapshot import ParquetRows, hub_split, local_split, snapshot_paths
 
 DATASET_ID = "flozi00/asr-german-mixed-evals"
 DEFAULT_SPLIT = "train"
@@ -69,30 +66,23 @@ class FloziMixedEvalsLoader:
         # threads the registry pin; ``None`` only works with streaming, where it
         # resolves to ``main`` HEAD at run time.
         self._revision = revision
-        self._cache: Dataset | IterableDataset | None = None
+        self._cache: ParquetRows | None = None
         self._source: str | None = None  # "local-snapshot" | "hf-streaming"
         self.tally = RowTally()
 
-    def _load(self) -> Dataset | IterableDataset:
+    def _load(self) -> ParquetRows:
         if self._cache is not None:
             return self._cache
-
+        # Both read a few rows at a time (hf_snapshot.ParquetRows): a shard is one
+        # row group, and reading it whole would hold ~250 MB per shard in memory.
         if self._streaming:
-            from datasets import load_dataset
-
-            ds = load_dataset(
-                self._dataset_id,
-                split=self._split,
-                streaming=True,
-                revision=self._revision,
-            )
+            rows = hub_split(self._dataset_id, self._revision, DATA_FILES)
             self._source = "hf-streaming"
         else:
-            ds = local_split(self._dataset_id, self._revision, DATA_FILES, self._split)
+            rows = local_split(self._dataset_id, self._revision, DATA_FILES)
             self._source = "local-snapshot"
-
-        self._cache = ds
-        return ds
+        self._cache = rows
+        return rows
 
     def prefetch(self) -> list[Path]:
         """Fetch the pinned shards into the local cache; return their paths."""

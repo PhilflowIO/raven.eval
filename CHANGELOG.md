@@ -175,6 +175,15 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
   contract is unchanged.
 
 ### Fixed
+- **A WER run no longer reads its whole split into memory** (#151). The HF
+  corpora store a split in one parquet row group, and the loaders read it through
+  `datasets`, which hands out one record batch per row group: the client held the
+  split before it sent its first clip (3.8 GiB on avemio-german-mixed-test and on
+  voxpopuli-de) and was OOM-killed next to a vLLM server under a 7 GiB cap. The
+  HF-backed loaders (german-mixed, fleurs, avemio, mls-de, voxpopuli-de) now read
+  their parquet files a few rows at a time with pyarrow, off the local snapshot and
+  under `--streaming` alike. Same rows, same order, same ids; the throughput
+  definition is unchanged (its clock starts at the first request, as before).
 - **Nemotron-3.5-Transcribe W8A16 no longer dies at weight loading** (#78). vLLM
   0.33 pads the per-card MoE intermediate size (928) to a Marlin tile (960), but
   its padding assumes gated experts and NemotronH's are gate-less; the plugin's
