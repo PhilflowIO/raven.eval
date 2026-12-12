@@ -222,7 +222,9 @@ make reproduce METRIC=wer DATASET=avemio-german-mixed-test MODEL=Qwen/Qwen3-ASR-
 
 - `--concurrency N` (`CONCURRENCY=N`) is the number of requests in flight; the
   default is the adapter's own. Samples are pulled from the dataset only as fast
-  as requests complete, so memory does not grow with the size of the split.
+  as requests complete, and the parquet splits are read a few rows at a time, so
+  memory does not grow with the size of the split: about 0.3 GiB of client memory
+  on the full avemio set, which a whole-split read took to 3.8 GiB (#151).
 - **Resume per utterance.** Each transcript is appended to
   `predictions_<subset>.jsonl` as it arrives. Run the same command again after an
   abort and only the utterances without a transcript (failed ones included) are

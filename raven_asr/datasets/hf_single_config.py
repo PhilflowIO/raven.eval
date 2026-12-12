@@ -5,9 +5,9 @@ a ``from`` column, so it can load flat ``data/*.parquet`` files out of a local H
 snapshot. The corpora in this module are shaped differently: one *config* per
 language inside a multi-hundred-GB repo, with a conventional
 ``{train,validation,test}`` split layout. There is no flat parquet directory to
-short-circuit to, so the fetch goes through ``datasets.load_dataset`` with the
-config name and a **pinned revision** — the harness fetches the corpus itself, it
-never assumes it is already on disk.
+short-circuit to, so each loader names the split's files at a **pinned
+revision** (``hf_data_files``) — the harness fetches the corpus itself, it never
+assumes it is already on disk.
 
 By default the split is read from a pinned local snapshot of exactly its files
 (``hf_data_files``, see :mod:`raven_asr.datasets.hf_snapshot`), fetched once into
@@ -25,7 +25,7 @@ from __future__ import annotations
 import io
 from collections.abc import Iterator
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import numpy as np
 
@@ -36,10 +36,7 @@ from .base import (
     RowTally,
     Sample,
 )
-from .hf_snapshot import local_split, snapshot_paths
-
-if TYPE_CHECKING:  # pragma: no cover
-    from datasets import Dataset, IterableDataset
+from .hf_snapshot import ParquetRows, hub_split, local_split, snapshot_paths
 
 TARGET_SAMPLE_RATE = 16000
 
@@ -77,37 +74,27 @@ class HFSingleConfigLoader:
         # resolves to ``main`` HEAD at run time — the pins live in
         # ``raven_asr.config.WER_DATASETS`` and the runner threads them here.
         self._revision = revision
-        self._cache: Dataset | IterableDataset | None = None
+        self._cache: ParquetRows | None = None
         self._source: str | None = None  # "local-snapshot" | "hf-streaming"
         self.tally = RowTally()
 
     # ----- loading -----------------------------------------------------------
 
-    def _load(self) -> Dataset | IterableDataset:
+    def _load(self) -> ParquetRows:
         if self._cache is not None:
             return self._cache
-
+        # Both read the split a few rows at a time (hf_snapshot.ParquetRows), so
+        # a run holds the clips in flight, not the split. Audio stays undecoded
+        # until _decode_audio: soundfile, never torchcodec, and the file's TRUE
+        # sample rate rather than the one the dataset card declares.
         if self._streaming:
-            from datasets import load_dataset
-
-            kwargs: dict[str, Any] = {
-                "split": self.hf_split,
-                "streaming": True,
-                "revision": self._revision,
-            }
-            if self.hf_config is not None:
-                ds = load_dataset(self.hf_dataset_id, self.hf_config, **kwargs)
-            else:
-                ds = load_dataset(self.hf_dataset_id, **kwargs)
+            rows = hub_split(self.hf_dataset_id, self._revision, self.hf_data_files)
             self._source = "hf-streaming"
         else:
-            ds = local_split(
-                self.hf_dataset_id, self._revision, self.hf_data_files, self.hf_split
-            )
+            rows = local_split(self.hf_dataset_id, self._revision, self.hf_data_files)
             self._source = "local-snapshot"
-        ds = self._disable_audio_decoding(ds)
-        self._cache = ds
-        return ds
+        self._cache = rows
+        return rows
 
     def prefetch(self) -> list[Path]:
         """Fetch the pinned split files into the local cache; return their paths."""
@@ -116,28 +103,6 @@ class HFSingleConfigLoader:
         )
         assert paths is not None
         return paths
-
-    def _disable_audio_decoding(self, ds: Any) -> Any:
-        """Hand back raw ``{bytes, path}`` instead of a decoded waveform.
-
-        ``datasets`` decodes an ``Audio()`` feature while *building the row*, so
-        by the time :meth:`_decode_audio` runs the decode has already happened —
-        or already failed. Since ``datasets`` 5.x that decode goes through
-        ``torchcodec``, which this repo deliberately does not depend on: it
-        ``dlopen``s the FFmpeg ``libav*`` shared objects at runtime, the same
-        trap documented for the DER lane in ``docs/TIER2-DER-KEYS.md``. Pulling
-        it into the WER lane would make a plain ``make reproduce METRIC=wer``
-        require a system FFmpeg build.
-
-        Turning decoding off moves the work to soundfile in
-        :meth:`_decode_audio`, which is already declared in the ``asr`` extra and
-        already implemented — this is what makes that branch reachable. It also
-        means we observe the file's TRUE sample rate rather than the one the
-        dataset card declares, which is the honest input for a published WER.
-        """
-        from datasets import Audio
-
-        return ds.cast_column(self.audio_column, Audio(decode=False))
 
     # ----- per-row extraction ------------------------------------------------
 
@@ -153,8 +118,8 @@ class HFSingleConfigLoader:
                 arr = arr.mean(axis=1).astype(np.float32)
             sr = int(audio_field.get("sampling_rate", TARGET_SAMPLE_RATE))
             return arr, sr
-        # Bytes form — the normal path here, because :meth:`_disable_audio_decoding`
-        # switches the Audio() feature off at load time. soundfile decodes it,
+        # Bytes form — the normal path here, because the parquet reader hands an
+        # Audio() column back as its raw struct. soundfile decodes it,
         # which keeps torchcodec (and therefore a system FFmpeg build) out of the
         # WER lane. ``path`` is carried only for provenance, never opened: a
         # streaming row's path points into the remote archive, not at a local file.

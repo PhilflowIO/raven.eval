@@ -15,16 +15,22 @@ checkable offline — a snapshot is complete when every named file is on disk, n
 when a directory of the right name exists — and it keeps a test-split fetch from
 pulling a multi-hundred-GB train split along with it.
 
-The files are read lazily (``streaming=True`` over local parquet), so a run
-never materialises a split in memory or converts it to a second on-disk copy.
+The files are read a few rows at a time (:class:`ParquetRows`), so a run holds a
+handful of encoded clips, not a split, and never converts a split to a second
+on-disk copy. That has to be done here rather than through ``datasets``: its
+parquet reader hands out one record batch per row group, and the corpora put a
+whole split in one row group (avemio: 9,799 clips, 1.3 GB, one row group). A run
+over ``datasets`` therefore read the split whole before its first clip was sent:
+4.3 GiB of client memory on avemio, 3.8 GiB on voxpopuli-de (raven.eval#151).
 """
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
-from typing import Any
+from typing import IO, Any, Final
 
 logger = logging.getLogger("raven_asr.datasets")
 
@@ -84,22 +90,86 @@ def snapshot_paths(
     )
 
 
+#: Rows decoded from parquet at a time. Each row carries one encoded clip (tens to
+#: hundreds of kB), so this, not the split, bounds what the reader holds.
+ROWS_PER_BATCH: Final[int] = 16
+#: Read buffer per column stream. With a buffer, pyarrow reads a column chunk
+#: page by page; without one (its default) it reads the whole chunk before the
+#: first row decodes — and with one row group per file, the chunk is the split.
+READ_BUFFER_BYTES: Final[int] = 1 << 20
+
+
+class ParquetRows:
+    """The rows of a split's parquet files as dicts, in file order, a few at a time.
+
+    Iterable more than once; every pass reads the files afresh. A struct column
+    comes back as a plain dict, so an HF ``Audio()`` column is its raw
+    ``{bytes, path}`` and the loader decodes it with soundfile — ``datasets``
+    would decode it through ``torchcodec`` while building the row, which needs a
+    system FFmpeg the WER lane deliberately does not depend on.
+
+    ``sources`` are local paths, or (``hub=True``) ``hf://`` paths read through
+    :class:`huggingface_hub.HfFileSystem` with range requests: the same bounded
+    read for a ``--streaming`` run as for a run off the local snapshot.
+    """
+
+    def __init__(self, sources: Sequence[str], *, hub: bool = False) -> None:
+        self.sources = list(sources)
+        self.hub = hub
+
+    def _open(self, source: str) -> AbstractContextManager[IO[bytes] | str]:
+        if not self.hub:
+            return nullcontext(source)
+        from huggingface_hub import HfFileSystem
+
+        fh: IO[bytes] = HfFileSystem().open(source, "rb", block_size=READ_BUFFER_BYTES)
+        return fh
+
+    def __iter__(self) -> Iterator[dict[str, Any]]:
+        import pyarrow.parquet as pq
+
+        for source in self.sources:
+            with self._open(source) as fh:
+                parquet = pq.ParquetFile(
+                    fh, buffer_size=READ_BUFFER_BYTES, pre_buffer=False
+                )
+                try:
+                    for batch in parquet.iter_batches(batch_size=ROWS_PER_BATCH):
+                        yield from batch.to_pylist()
+                finally:
+                    parquet.close()
+
+
 def local_split(
-    repo_id: str, revision: str | None, files: Sequence[str], split: str
-) -> Any:
-    """The split as a lazily-read local dataset, fetching the snapshot if absent."""
+    repo_id: str, revision: str | None, files: Sequence[str]
+) -> ParquetRows:
+    """The split's rows off the local snapshot, fetching the snapshot if absent."""
     paths = snapshot_paths(repo_id, revision, files, download=False)
     if paths is None:
         paths = snapshot_paths(repo_id, revision, files, download=True)
         assert paths is not None
-    from datasets import load_dataset
-
-    return load_dataset(
-        "parquet",
-        data_files={split: [str(p) for p in paths]},
-        split=split,
-        streaming=True,
-    )
+    return ParquetRows([str(p) for p in paths])
 
 
-__all__ = ["local_split", "snapshot_paths"]
+def hub_split(
+    repo_id: str, revision: str | None, files: Sequence[str]
+) -> ParquetRows:
+    """The split's rows streamed from the Hub, without a local copy.
+
+    ``revision=None`` reads ``main`` as it is at run time. A revision whose repo
+    does not hold ``files`` fails on the first read with the missing path.
+    """
+    if not files:
+        raise ValueError(f"{repo_id}: the loader names no data files to stream")
+    at = f"@{revision}" if revision is not None else ""
+    return ParquetRows([f"hf://datasets/{repo_id}{at}/{f}" for f in files], hub=True)
+
+
+__all__ = [
+    "READ_BUFFER_BYTES",
+    "ROWS_PER_BATCH",
+    "ParquetRows",
+    "hub_split",
+    "local_split",
+    "snapshot_paths",
+]

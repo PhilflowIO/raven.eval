@@ -2,7 +2,7 @@
 
 No network here: ``huggingface_hub.snapshot_download`` is replaced by a fake that
 serves a tmp directory holding real (tiny) parquet files, so the read path —
-``datasets`` over local parquet, audio left undecoded, soundfile decoding — is
+the bounded parquet reader, audio left undecoded, soundfile decoding — is
 the one a real run takes.
 """
 
@@ -100,27 +100,30 @@ def test_a_run_fetches_the_pinned_split_once_then_reads_it_locally(hub: _FakeHub
 
 
 def test_streaming_is_explicit_and_skips_the_snapshot(
-    hub: _FakeHub, monkeypatch: pytest.MonkeyPatch
+    hub: _FakeHub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import datasets
+    """``--streaming`` reads the pinned files over the Hub, through the same reader."""
+    import huggingface_hub
 
-    seen: list[dict[str, Any]] = []
+    remote = tmp_path / "remote"
+    for rel, rows in hub.populate.items():
+        _write_parquet(remote / rel, rows)
+    opened: list[str] = []
 
-    class _Streamed:
-        def cast_column(self, *_a: Any) -> _Streamed:
-            return self
+    class _FakeHfFileSystem:
+        def open(self, path: str, mode: str, **_kw: Any) -> Any:
+            opened.append(path)
+            prefix = f"hf://datasets/google/fleurs@{REV}/"
+            assert path.startswith(prefix), path
+            return (remote / path.removeprefix(prefix)).open(mode)
 
-        def __iter__(self) -> Any:
-            return iter([])
-
-    def fake_load(*args: Any, **kw: Any) -> _Streamed:
-        seen.append(kw)
-        return _Streamed()
-
-    monkeypatch.setattr(datasets, "load_dataset", fake_load)
+    monkeypatch.setattr(huggingface_hub, "HfFileSystem", _FakeHfFileSystem)
     loader = FleursDeLoader(streaming=True, revision=REV)
-    assert list(loader.iter_samples("fleurs")) == []
-    assert seen[0]["streaming"] is True and seen[0]["revision"] == REV
+    samples = list(loader.iter_samples("fleurs", limit=3))
+    assert [s.sample_id for s in samples] == [f"fleurs-{i}" for i in range(3)]
+    assert opened == [
+        f"hf://datasets/google/fleurs@{REV}/{FleursDeLoader.hf_data_files[0]}"
+    ]
     assert hub.calls == []
     assert loader._source == "hf-streaming"
 
