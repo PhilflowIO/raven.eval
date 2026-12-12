@@ -328,6 +328,7 @@ _NEMO_SERVED = {
 _VLLM_SERVED = {
     "ibm-granite/granite-speech-4.1-2b-plus",
     "CohereLabs/cohere-transcribe-03-2026",
+    "CohereLabs/cohere-transcribe-2.0-vllm",
     "microsoft/Phi-4-multimodal-instruct",
     "OpenMOSS-Team/MOSS-Transcribe-Diarize",
     "moonshine-ai/moonshine-streaming-small-de",
@@ -352,7 +353,7 @@ def test_all_self_hosted_models_bind_to_their_server_type() -> None:
     from raven_asr.config import SELF_HOSTED_MODELS
 
     assert set(SELF_HOSTED_MODELS) == _NEMO_SERVED | _VLLM_SERVED
-    assert len(SELF_HOSTED_MODELS) == 24
+    assert len(SELF_HOSTED_MODELS) == 25
     for key in _NEMO_SERVED | _VLLM_SERVED:
         spec = KNOWN_MODELS[key]
         assert spec.adapter == "vllm_openai"

@@ -276,6 +276,14 @@ def require_key(authorization: str = Header(default="")) -> None:
 #       the whole file in one request, the transcription delay read from the
 #       checkpoint's tekken.json (480 ms at the pinned commit). The /v1/realtime
 #       websocket is not needed for file transcription.
+#   * CohereLabs/cohere-transcribe-2.0-vllm
+#       cohere_asr.py CohereAsrForConditionalGeneration at vLLM main
+#       3f413d24 (vllm-project/vllm#73094, the model's own environment
+#       serving/vllm-cohere2). Without a language the model detects it
+#       ("unklang" prompt slot), and transcript_mode defaults to verbatim; the
+#       recipe sets decoding.language_forced and transcript_mode = "verbatim",
+#       so the shim refuses a request without language and sends the mode
+#       explicitly (_recipe_form_fields).
 #   * moonshine-ai/moonshine-streaming-small-de,
 #     ibm-granite/granite-speech-5.0-470m-turboctc
 #       NOT vLLM — served by transformers_server.py on the engine bind (vLLM
@@ -562,6 +570,30 @@ async def _bounded_max_tokens(
     return min(max_tokens, frames)
 
 
+def _recipe_form_fields(serving: dict[str, Any], language: str) -> dict[str, str]:
+    """The transcription fields a passthrough recipe's decoding table fixes.
+
+    decoding.language_forced: the model is always told the language. A request
+    without one is refused instead of forwarded, because the model would then
+    detect the language itself (Cohere Transcribe 2: an empty language becomes
+    its "unklang" prompt) and the row would measure something else.
+    decoding.transcript_mode: sent with every request. vLLM rejects an explicit
+    value on a model without the option (vllm-project/vllm#73094), so only a
+    recipe that names it sends it.
+    """
+    dec = serving.get("decoding") or {}
+    if dec.get("language_forced") and not language:
+        raise HTTPException(
+            status_code=400,
+            detail="the served recipe forces the language (decoding.language_forced); "
+                   "send language=<code>",
+        )
+    fields: dict[str, str] = {}
+    if mode := dec.get("transcript_mode"):
+        fields["transcript_mode"] = str(mode)
+    return fields
+
+
 def _detect_family(model_id: str) -> str:
     if FAMILY_OVERRIDE:
         if FAMILY_OVERRIDE in CHAT_BUILDERS:
@@ -689,12 +721,14 @@ async def transcriptions(
     max_tokens = _max_tokens(serving)
     client = _client()
     if family == "passthrough":
-        # Native SupportsTranscription model — forward multipart unchanged.
+        # Native SupportsTranscription model — forward multipart unchanged,
+        # plus what the recipe's decoding table fixes (_recipe_form_fields).
         form: dict[str, Any] = {"response_format": response_format}
         if model:
             form["model"] = model
         if language:
             form["language"] = language
+        form.update(_recipe_form_fields(serving, language))
         if prompt:
             form["prompt"] = prompt
         if timestamp_granularities:

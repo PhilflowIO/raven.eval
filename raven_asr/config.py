@@ -403,6 +403,8 @@ NEMO_SERVED_MODELS: Final[dict[str, str]] = {
 VLLM_SERVED_MODELS: Final[dict[str, str]] = {
     "ibm-granite/granite-speech-4.1-2b-plus": "granite-speech-4.1-2b-plus",
     "CohereLabs/cohere-transcribe-03-2026": "cohere-transcribe-03-2026",
+    # Served by its own vLLM pin (serving/vllm-cohere2), the only recipe that is.
+    "CohereLabs/cohere-transcribe-2.0-vllm": "cohere-transcribe-2.0",
     "microsoft/Phi-4-multimodal-instruct": "phi-4-multimodal",
     "OpenMOSS-Team/MOSS-Transcribe-Diarize": "moss-transcribe-diarize",
     "moonshine-ai/moonshine-streaming-small-de": "moonshine-streaming-small-de",

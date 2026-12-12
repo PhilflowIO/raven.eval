@@ -28,7 +28,8 @@ RECIPES_FILE = SERVING_DIR / "recipes.toml"
 
 #: Engines a recipe may name, and the files each one runs through. A change to
 #: any of them changes what a request goes through, so each is part of the hash
-#: of every recipe on that engine. ``transformers`` is the stand-in server for a
+#: of every recipe on that engine (a recipe with its own ``serving_env`` hashes
+#: that environment's requirements instead of the shared ones: engine_files). ``transformers`` is the stand-in server for a
 #: model vLLM cannot load (``vllm/transformers_server.py``, one file for every
 #: such model; the recipe's ``model_class`` says which transformers class loads
 #: it); it sits behind the same shim as the vLLM models.
@@ -44,6 +45,22 @@ ENGINE_FILES: dict[str, tuple[str, ...]] = {
     ),
 }
 
+#: The serving environment (venv) an engine runs in unless its recipe names
+#: another: a directory under ``serving/`` whose ``requirements.txt`` the venv
+#: is built from. All vLLM and transformers recipes share ``vllm``, so every
+#: vLLM row of a round answers to one engine version.
+DEFAULT_SERVING_ENV: dict[str, str] = {"vllm": "vllm", "transformers": "vllm", "nemo": "nemo"}
+#: The one exception: a vLLM recipe whose model no pinned vLLM release can
+#: serve yet names its own environment (``serving_env``), a sibling directory
+#: ``serving/vllm-<name>/`` with its own exact engine pin. Its rows answer to
+#: that engine, which ``x_raven.engine`` reports; the shared pin stays where it
+#: is for every other model. Fold such a recipe back into ``vllm`` once the
+#: shared pin can serve it.
+_SERVING_ENV_NAME = re.compile(r"vllm-[a-z0-9]+(?:-[a-z0-9]+)*")
+#: A requirements line pinning vLLM: ``vllm[...]==<version>`` or
+#: ``vllm[...] @ <wheel URL>`` (a nightly wheel; its file name carries the version).
+_VLLM_PIN = re.compile(r"vllm(?:\[[^\]]*\])?\s*(?:==\s*(?P<version>\S+)|@\s*(?P<url>\S+))")
+
 #: Keys every recipe must carry, and keys only some engines accept.
 #: ``revision`` is the full HF commit the recipe serves. A repo id alone is a
 #: moving target: a re-upload under the same id swaps the weights (and can break
@@ -55,7 +72,8 @@ REQUIRED_KEYS = frozenset({
 ENGINE_KEYS: dict[str, frozenset[str]] = {
     "vllm": frozenset({
         "max_num_seqs", "max_model_len", "trust_remote_code", "args",
-        "snapshot_ignore", "serve_from_snapshot", "lora_modules", "vllm_plugins", "notes",
+        "snapshot_ignore", "serve_from_snapshot", "lora_modules", "vllm_plugins",
+        "serving_env", "notes",
     }),
     "transformers": frozenset({"model_class", "max_num_seqs", "notes"}),
     "nemo": frozenset({
@@ -78,6 +96,8 @@ _REVISION = re.compile(r"[0-9a-f]{40}")
 #: How every recipe decodes. Greedy only: with sampling a transcript is a draw,
 #: and two runs of one recipe would not be the same measurement.
 DECODING_MODES = frozenset({"greedy"})
+#: The transcript modes vLLM's transcription endpoint accepts (vllm-project/vllm#73094).
+TRANSCRIPT_MODES = frozenset({"verbatim", "clean"})
 #: What a recipe's ``decoding`` table carries per engine.
 #:   vllm / transformers  max_tokens — the most tokens the server may generate
 #:                        for one request. The shim sends it with every request
@@ -95,6 +115,15 @@ DECODING_MODES = frozenset({"greedy"})
 #:                        language in the form its own processor documents (VibeVoice-ASR:
 #:                        the "extra info" context sentence, shim._build_vibevoice).
 #:                        Absent: the shim sends no language to such a model.
+#:                        On a passthrough model it means the model is always
+#:                        told the language: the shim refuses a request that
+#:                        names none instead of letting the model detect it.
+#:                        transcript_mode (vllm only, optional) — "verbatim" or
+#:                        "clean", for a model whose transcription endpoint takes
+#:                        that field (Cohere Transcribe 2, vllm-project/vllm#73094).
+#:                        The shim sends it with every request; vLLM answers 400
+#:                        to an explicit value on any other model, so it is
+#:                        never sent where the recipe does not name it.
 #:   nemo                 the checkpoint's own decoding config, which the server
 #:                        does not change; it refuses to start when the restored
 #:                        checkpoint disagrees. Transducers (strategy
@@ -103,7 +132,8 @@ DECODING_MODES = frozenset({"greedy"})
 #:                        greedy) at most max_generation_delta tokens beyond the
 #:                        encoder length. Those are their length bounds.
 DECODING_KEYS: dict[str, frozenset[str]] = {
-    "vllm": frozenset({"mode", "max_tokens", "stop_at_audio_end", "language_forced"}),
+    "vllm": frozenset({"mode", "max_tokens", "stop_at_audio_end", "language_forced",
+                       "transcript_mode"}),
     "transformers": frozenset({"mode", "max_tokens"}),
     "nemo": frozenset({"mode", "strategy", "max_symbols", "beam_size", "len_pen",
                        "max_generation_delta"}),
@@ -134,6 +164,9 @@ def _decoding_problem(engine: str, decoding: object) -> str:
         return "decoding.stop_at_audio_end is either true or absent"
     if "language_forced" in decoding and decoding["language_forced"] is not True:
         return "decoding.language_forced is either true or absent"
+    if "transcript_mode" in decoding and decoding["transcript_mode"] not in TRANSCRIPT_MODES:
+        return (f"decoding.transcript_mode must be one of {sorted(TRANSCRIPT_MODES)}, "
+                f"got {decoding['transcript_mode']!r}")
     return ""
 
 
@@ -339,6 +372,8 @@ def load_recipes(path: Path = RECIPES_FILE) -> dict[str, dict[str, Any]]:
             raise RecipeError(f"recipe {rid!r}: {problem}")
         if problem := _plugins_problem(recipe.get("vllm_plugins", [])):
             raise RecipeError(f"recipe {rid!r}: {problem}")
+        if "serving_env" in recipe and (problem := _serving_env_problem(recipe["serving_env"])):
+            raise RecipeError(f"recipe {rid!r}: {problem}")
         model = recipe["model"]
         if model in models:
             raise RecipeError(f"model {model!r} has two recipes: {models[model]!r} and {rid!r}")
@@ -383,6 +418,59 @@ def _plugins_problem(plugins: object) -> str:
     return ""
 
 
+def _serving_env_problem(env: object) -> str:
+    """``serving_env`` names an existing ``serving/vllm-<name>/requirements.txt``."""
+    if not isinstance(env, str) or not _SERVING_ENV_NAME.fullmatch(env):
+        return (f"serving_env must be 'vllm-<name>' (the shared 'vllm' environment is "
+                f"the default and is not named), got {env!r}")
+    if not requirements_file(env).is_file():
+        return f"serving_env {env!r}: {requirements_file(env)} does not exist"
+    return ""
+
+
+def serving_env(recipe: dict[str, Any]) -> str:
+    """The serving environment ``recipe`` runs in: its ``serving_env``, else its engine's."""
+    return str(recipe.get("serving_env") or DEFAULT_SERVING_ENV[recipe["engine"]])
+
+
+def requirements_file(env: str) -> Path:
+    """The requirements file the venv of serving environment ``env`` is built from."""
+    return SERVING_DIR / env / "requirements.txt"
+
+
+def engine_files(recipe: dict[str, Any]) -> tuple[str, ...]:
+    """The files ``recipe`` runs through (ENGINE_FILES), with its own environment's pins."""
+    env = serving_env(recipe)
+    default = f"{DEFAULT_SERVING_ENV[recipe['engine']]}/requirements.txt"
+    own = f"{env}/requirements.txt"
+    return tuple(own if rel == default else rel for rel in ENGINE_FILES[recipe["engine"]])
+
+
+def vllm_pin(env: str) -> str:
+    """The exact vLLM version serving environment ``env`` pins.
+
+    Read from its requirements file: ``vllm[audio]==0.33.0`` gives ``0.33.0``; a
+    wheel URL gives the version in the wheel's file name, which is what
+    ``importlib.metadata.version("vllm")`` reports once it is installed (for a
+    nightly e.g. ``0.35.0rc1.dev664+g3f413d244``).
+    """
+    from urllib.parse import unquote
+
+    path = requirements_file(env)
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split(" #", 1)[0].strip()
+        if not (m := _VLLM_PIN.fullmatch(line)):
+            continue
+        if m["version"]:
+            return m["version"]
+        wheel = unquote(m["url"].split("#", 1)[0].rsplit("/", 1)[-1])
+        parts = wheel.split("-")
+        if wheel.endswith(".whl") and len(parts) >= 5 and parts[0] == "vllm":
+            return parts[1]
+        raise RecipeError(f"{path}: the vLLM pin {m['url']!r} is not a wheel file URL")
+    raise RecipeError(f"{path}: no exact vLLM pin (vllm[...]==<version> or a wheel URL)")
+
+
 def _control_problem(prec: dict[str, Any], recipes: dict[str, dict[str, Any]]) -> str:
     """A control must name a quantized recipe of this file that is not a control itself."""
     if "control" not in prec:
@@ -420,7 +508,7 @@ def recipe_sha256(rid: str, recipes: dict[str, dict[str, Any]] | None = None) ->
     h = hashlib.sha256()
     h.update(b"recipe\0" + rid.encode() + b"\0")
     h.update(json.dumps(recipe, sort_keys=True, ensure_ascii=False).encode() + b"\0")
-    for rel in ENGINE_FILES[recipe["engine"]]:
+    for rel in engine_files(recipe):
         h.update(b"file\0" + rel.encode() + b"\0")
         h.update((SERVING_DIR / rel).read_bytes() + b"\0")
     return h.hexdigest()

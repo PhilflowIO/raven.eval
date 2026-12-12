@@ -393,3 +393,54 @@ def test_passthrough_forwards_the_timestamp_request(load_shim):
     assert r.status_code == 200
     sent = b"".join(bodies)
     assert b'name="timestamp_granularities[]"' in sent and b"verbose_json" in sent
+
+
+COHERE_2 = "CohereLabs/cohere-transcribe-2.0-vllm"
+
+
+def _form_field(body: bytes, name: str) -> bytes | None:
+    marker = f'name="{name}"'.encode()
+    if marker not in body:
+        return None
+    return body.split(marker)[1].split(b"\r\n")[2]
+
+
+def test_cohere_2_is_told_german_and_verbatim_explicitly(load_shim):
+    """Without a language the model detects it, and verbatim is only its default:
+    the recipe fixes both, so the shim sends both with every request."""
+    mod, bodies = _load_recording(load_shim, COHERE_2)
+    assert _post(mod, COHERE_2).status_code == 200
+    (body,) = bodies
+    assert _form_field(body, "language") == b"de"
+    assert _form_field(body, "transcript_mode") == b"verbatim"
+    assert _form_field(body, "max_completion_tokens") == b"1024"
+
+
+def test_cohere_2_without_a_language_is_refused_not_detected(load_shim):
+    mod, calls = load_shim([COHERE_2])
+    r = TestClient(mod.app).post(
+        "/v1/audio/transcriptions",
+        files={"file": ("a.wav", b"RIFF....", "audio/wav")},
+        data={"model": COHERE_2},
+    )
+    assert r.status_code == 400
+    assert "language" in r.json()["detail"]
+    assert "/v1/audio/transcriptions" not in calls
+
+
+@pytest.mark.parametrize("model", ["CohereLabs/cohere-transcribe-03-2026", "Qwen/Qwen3-ASR-1.7B"])
+def test_no_other_model_is_sent_a_transcript_mode(load_shim, model):
+    # vLLM answers 400 to an explicit transcript_mode on a model without it
+    # (vllm-project/vllm#73094), and the shared engine (0.33.0) has no such field.
+    mod, bodies = _load_recording(load_shim, model)
+    assert _post(mod, model).status_code == 200
+    (body,) = bodies
+    assert _form_field(body, "transcript_mode") is None
+    assert _form_field(body, "language") == b"de"
+
+
+def test_cohere_2_reports_the_transcript_mode_with_its_decoding(load_shim):
+    mod, _ = load_shim([COHERE_2])
+    x = _post(mod, COHERE_2).json()["x_raven"]
+    assert x["decoding"]["transcript_mode"] == "verbatim"
+    assert x["decoding"]["language_forced"] is True
