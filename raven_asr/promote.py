@@ -60,6 +60,60 @@ def _safe_run_name(name: str) -> str:
     return safe
 
 
+#: A host clause in the operator's hardware label ("1x RTX 3090, driver 615.71.09,
+#: host <name>"). The label may name the host for the operator's own runs; a
+#: public artifact names hardware, not infrastructure (``raven_asr/throughput.py``),
+#: so promote drops the clause and records in ``post_hoc`` that it did.
+_HOST_CLAUSE = re.compile(r",\s*host\s+[^,]+")
+
+
+def _redact_hardware(value: object) -> object:
+    """The hardware label without its host clause (str, list of str, or None)."""
+    if isinstance(value, str):
+        return _HOST_CLAUSE.sub("", value).strip()
+    if isinstance(value, list):
+        return [_redact_hardware(v) for v in value]
+    return value
+
+
+def _redact_pass_lines(text: str) -> tuple[str, bool]:
+    """Pass lines with the host clause dropped; torn lines are kept as they are."""
+    out, changed = [], False
+    for line in text.splitlines(keepends=True):
+        try:
+            record = json.loads(line)
+        except ValueError:
+            out.append(line)
+            continue
+        if not isinstance(record, dict) or "hardware" not in record:
+            out.append(line)
+            continue
+        redacted = _redact_hardware(record["hardware"])
+        if redacted == record["hardware"]:
+            out.append(line)
+            continue
+        record["hardware"] = redacted
+        out.append(json.dumps(record, ensure_ascii=False) + "\n")
+        changed = True
+    return "".join(out), changed
+
+
+def _redact_summary(summary: dict) -> bool:
+    """Drop the host clause from every throughput block; True if one was there."""
+    changed = False
+    for row in summary.get("results", []):
+        block = row.get("throughput") if isinstance(row, dict) else None
+        if not isinstance(block, dict):
+            continue
+        for holder in [block, *(block.get("passes") or [])]:
+            if isinstance(holder, dict) and "hardware" in holder:
+                redacted = _redact_hardware(holder["hardware"])
+                if redacted != holder["hardware"]:
+                    holder["hardware"] = redacted
+                    changed = True
+    return changed
+
+
 class IncompleteRunError(ValueError):
     """A run with failed requests: its WER does not cover the whole subset."""
 
@@ -347,16 +401,37 @@ def promote(
         shutil.copy2(p, dest / p.name)
     # The passes behind each summary row's throughput block, so a reader can
     # see how the totals were assembled (several passes for a resumed subset).
+    # A host clause in the hardware label is dropped on the way (_HOST_CLAUSE).
+    redacted_files: list[str] = []
     for subset in expected:
         tp = results_dir / f"throughput_{re.sub(r'[^A-Za-z0-9._-]+', '_', subset)}.jsonl"
         if tp.is_file():
-            shutil.copy2(tp, dest / tp.name)
+            text, changed = _redact_pass_lines(tp.read_text(encoding="utf-8"))
+            if changed:
+                (dest / tp.name).write_text(text, encoding="utf-8")
+                redacted_files.append(tp.name)
+            else:
+                shutil.copy2(tp, dest / tp.name)
     (dest / "expected.json").write_text(
         json.dumps(expected, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     # Carry the summary alongside for provenance (model and dataset revisions,
     # adapter, limit, coverage counters, run manifest, serving setup).
-    shutil.copy2(summary_path, dest / "summary.json")
+    if _redact_summary(summary) or redacted_files:
+        summary["post_hoc"] = list(summary.get("post_hoc") or []) + [{
+            "step": "hardware-label-redact",
+            "removed": "the host clause of the hardware label",
+            "files": ["summary.json", *sorted(redacted_files)],
+            "at": datetime.datetime.now(datetime.UTC)
+            .isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+            "why": "the operator's hardware label named the host; a public artifact "
+                   "names hardware, not infrastructure (raven_asr/throughput.py)",
+        }]
+        (dest / "summary.json").write_text(
+            json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+    else:
+        shutil.copy2(summary_path, dest / "summary.json")
     return dest
 
 

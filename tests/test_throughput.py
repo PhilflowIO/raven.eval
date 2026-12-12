@@ -343,3 +343,32 @@ def test_an_artifact_without_throughput_still_verifies(
     (dest / SIDECAR).unlink()
     all_ok, rows = verify_mod.verify(tmp_path / "artifacts")
     assert all_ok, rows
+
+
+def test_promote_drops_a_host_clause_from_the_hardware_label(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An operator may name the host; the public artifact names only hardware."""
+    monkeypatch.setenv(
+        throughput.HARDWARE_ENV, "1x RTX 3090 24GB, driver 615.71.09, host gpu-node-7"
+    )
+    dest = _promoted(tmp_path, monkeypatch)
+    published = [(dest / SIDECAR).read_text(), (dest / "summary.json").read_text()]
+    assert not any("gpu-node-7" in text for text in published)
+    assert {p["hardware"] for p in _passes(dest)} == {"1x RTX 3090 24GB, driver 615.71.09"}
+    assert _block(dest)["hardware"] == "1x RTX 3090 24GB, driver 615.71.09"
+    (step,) = json.loads((dest / "summary.json").read_text())["post_hoc"]
+    assert step["step"] == "hardware-label-redact"
+    assert step["files"] == ["summary.json", SIDECAR]
+    # Two passes (a resumed subset) stay consistent with their totals.
+    all_ok, rows = verify_mod.verify(tmp_path / "artifacts")
+    assert all_ok, rows
+
+
+def test_promote_leaves_a_label_without_a_host_untouched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(throughput.HARDWARE_ENV, "1x RTX 3090 24GB, driver 580.178.04")
+    dest = _promoted(tmp_path, monkeypatch)
+    assert "post_hoc" not in json.loads((dest / "summary.json").read_text())
+    assert _block(dest)["hardware"] == "1x RTX 3090 24GB, driver 580.178.04"
