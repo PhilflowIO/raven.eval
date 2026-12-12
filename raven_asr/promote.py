@@ -422,7 +422,7 @@ def promote(
             "step": "hardware-label-redact",
             "removed": "the host clause of the hardware label",
             "files": ["summary.json", *sorted(redacted_files)],
-            "at": datetime.datetime.now(datetime.timezone.utc)
+            "at": datetime.datetime.now(datetime.UTC)
             .isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             "why": "the operator's hardware label named the host; a public artifact "
                    "names hardware, not infrastructure (raven_asr/throughput.py)",
