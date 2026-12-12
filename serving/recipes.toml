@@ -1,4 +1,4 @@
-# Serving recipes of the 24 self-hosted models (raven_asr.config.SELF_HOSTED_MODELS).
+# Serving recipes of the 25 self-hosted models (raven_asr.config.SELF_HOSTED_MODELS).
 #
 # One table per model, keyed by the model's result-directory label. `launch.py`
 # turns a table into the server process; the servers report the table's id and
@@ -88,6 +88,9 @@
 #   lora_modules (name = directory inside the snapshot), vllm_plugins (the vLLM
 #   plugins this model needs, recipe.VLLM_PLUGINS; the launcher sets VLLM_PLUGINS to
 #   exactly this list, empty for every other model)
+#   engine_env (the serving environment the recipe runs in, when it is not the
+#   shared vllm one: serving/<engine_env>/requirements.txt pins its own engine; only
+#   for a model no pinned vLLM release serves; recipe.DEFAULT_ENGINE_ENV)
 # transformers keys: model_class (required: the transformers class that loads the
 #   model; vllm/transformers_server.py serves only the classes it lists), max_num_seqs
 # nemo keys: checkpoint_file (required: the .nemo inside the HF repo; the launcher
@@ -197,6 +200,20 @@ max_num_seqs = 16
 trust_remote_code = true
 chunking = "engine: vLLM's transcription endpoint splits audio longer than the model's clip limit"
 notes = "Gated repo: accept the license and export HF_TOKEN. vLLM defaults the language to en for this model; the harness sends language=de."
+
+[recipes."cohere-transcribe-2.0"]
+model = "CohereLabs/cohere-transcribe-2.0-vllm"
+revision = "faabecdb2427a8a7d2ea1715927cb8cf8caf4f25"
+engine = "vllm"
+engine_env = "vllm-cohere2"
+decoding = { mode = "greedy", max_tokens = 1024, language_forced = true, transcript_mode = "verbatim" }
+precision = { weights = "bf16", activations = "bf16", scheme = "none", tensor_parallel = 1, checkpoint = { source = "published", dtype = "bf16" } }
+weights_gb = 5
+gpu_mem = 0.22
+max_num_seqs = 16
+trust_remote_code = true
+chunking = "engine: vLLM's transcription endpoint splits audio longer than the model's 35 s clip limit (processor_config.json max_audio_clip_s 35) at quiet points"
+notes = "No vLLM release serves this model yet: it runs in its own serving environment (engine_env = vllm-cohere2, serving/vllm-cohere2/requirements.txt: vLLM main at 3f413d24, the merge of vllm-project/vllm#73094, which adds the cohere_asr_v2 class and the transcript_mode field). Every other vLLM row stays on the shared pin, so x_raven.engine of this row names another engine than theirs. Not gated (Apache 2.0). The same weights as CohereLabs/cohere-transcribe-2.0, repackaged in vLLM's layout (this repo's card); 2.15B parameters stored in bf16 (safetensors header). decoding.transcript_mode = verbatim: the model's default (processor_config.json prompt_slots) and the mode of the card's own runs ('our models detect the language and run in verbatim mode'); the shim sends it explicitly, so the row never rests on a default. decoding.language_forced: the shim sends language=de and refuses a request without one; without it the model detects the language (the 'unklang' prompt slot), which the card says costs accuracy on clips under 4 s. generation_config.json sets max_length 512, below max_tokens 1024, and vLLM takes the smaller. trust_remote_code: the card's serve command sets it; the checkpoint ships no code of its own (no auto_map), vLLM's own config class reads it. The card's serve flags (max-num-seqs 1024, kernel and compilation config, VLLM_USE_V2_MODEL_RUNNER=1) tune an H100 for throughput and are not used: vLLM's defaults, like every other recipe. gpu_mem 0.22 (5.2 GiB of a 24 GiB card), measured 2026-12-12 on an RTX 3090 shared with production STT: weights 3.96 GiB, 0.44 GiB peak activations, KV cache for 3,527 tokens, so ~7 requests at the 512-token generation cap decode at once and the rest queue; 20 FLEURS-de clips at 16 sequences peaked at 5.4 GiB on the card (nvidia-smi every 500 ms). The weights plus activations alone take 4.4 GiB (0.19 of the card), so a smaller budget leaves the KV cache too small for a useful batch. German: the card lists German among its 14 languages ('European: English, French, German, ...') and reports FLEURS de WER 2.45 % (own runs, verbatim, language detected) — https://huggingface.co/CohereLabs/cohere-transcribe-2.0"
 
 [recipes."granite-speech-4.1-2b-plus"]
 model = "ibm-granite/granite-speech-4.1-2b-plus"

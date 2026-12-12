@@ -70,7 +70,7 @@ environment variable's value: no key and no endpoint URL is written to it.
 | `xai/grok-voice-transcribe-2.0`, `xai/grok-voice-transcribe-1.0` | `xai`            | `XAI_API_KEY` (hosted, us-east-1, **billed per hour of audio**) |
 | `assemblyai/universal-3-6-pro-realtime` | `assemblyai_realtime` | `ASSEMBLYAI_API_KEY` (hosted streaming, **billed per hour of audio**, 0.45 $/h; clips are fed at real-time pace, so a run takes audio length ÷ concurrency) |
 | Self-hosted, NeMo-style server: `nvidia/parakeet-tdt-0.6b-v3`, `nvidia/canary-1b-v2`, `nvidia/nemotron-3.5-asr-streaming-0.6b`, `primeline/parakeet-primeline`, `nvidia/nemotron-labs-unified-asr-0.6b` | `vllm_openai` | an OpenAI-compatible ASR server (self-host GPU); base URL including `/v1` in `NEMO_BENCH_URL` |
-| Self-hosted, vLLM server (or a shim in front of one): `ibm-granite/granite-speech-4.1-2b-plus`, `CohereLabs/cohere-transcribe-03-2026`, `microsoft/Phi-4-multimodal-instruct`, `OpenMOSS-Team/MOSS-Transcribe-Diarize`, `moonshine-ai/moonshine-streaming-small-de`, `Qwen/Qwen3-ASR-1.7B`, `mistralai/Voxtral-Mini-3B-2507`, `primeline/whisper-large-v3-german`, `primeline/whisper-large-v3-turbo-german`, `openai/whisper-large-v3`, `openai/whisper-large-v3-turbo`, `ibm-granite/granite-speech-5.0-2b`, `ibm-granite/granite-speech-5.0-470m-turboctc`, `mistralai/Voxtral-Mini-4B-Realtime-2602`, `microsoft/VibeVoice-ASR-HF` | `vllm_openai` | an OpenAI-compatible ASR server (self-host GPU); base URL including `/v1` in `VLLM_BENCH_URL` |
+| Self-hosted, vLLM server (or a shim in front of one): `ibm-granite/granite-speech-4.1-2b-plus`, `CohereLabs/cohere-transcribe-03-2026`, `CohereLabs/cohere-transcribe-2.0-vllm`, `microsoft/Phi-4-multimodal-instruct`, `OpenMOSS-Team/MOSS-Transcribe-Diarize`, `moonshine-ai/moonshine-streaming-small-de`, `Qwen/Qwen3-ASR-1.7B`, `mistralai/Voxtral-Mini-3B-2507`, `primeline/whisper-large-v3-german`, `primeline/whisper-large-v3-turbo-german`, `openai/whisper-large-v3`, `openai/whisper-large-v3-turbo`, `ibm-granite/granite-speech-5.0-2b`, `ibm-granite/granite-speech-5.0-470m-turboctc`, `mistralai/Voxtral-Mini-4B-Realtime-2602`, `microsoft/VibeVoice-ASR-HF` | `vllm_openai` | an OpenAI-compatible ASR server (self-host GPU); base URL including `/v1` in `VLLM_BENCH_URL` |
 
 Both self-hosted server types share an optional Bearer token in
 `BENCH_STT_API_KEY`. `MODEL=` is the HF repo id; it is what the request posts as
@@ -120,6 +120,24 @@ CUDA_VISIBLE_DEVICES=0 RAVEN_SERVE_PORT=8000 RAVEN_SERVE_MAX_NUM_SEQS=16 \
 SHIM_PORT=8002 SHIM_UPSTREAM=http://127.0.0.1:8000 RAVEN_SERVE_MAX_NUM_SEQS=16 \
   /opt/raven-serving/vllm/bin/python serving/vllm/shim.py &
 export VLLM_BENCH_URL=http://127.0.0.1:8002/v1
+```
+
+One recipe pins its own engine: Cohere Transcribe 2
+(`CohereLabs/cohere-transcribe-2.0-vllm`) is served by no vLLM release yet, so its
+recipe names `engine_env = "vllm-cohere2"` and runs in a third environment built
+from `serving/vllm-cohere2/requirements.txt` (a vLLM main-branch wheel, pinned by
+commit and hash). `python serving/launch.py <model> --env` names the environment
+a recipe needs; the launcher refuses to start a vLLM recipe under an interpreter
+whose installed vLLM is not the one that environment pins.
+
+```bash
+uv venv --python 3.12 /opt/raven-serving/vllm-cohere2
+uv pip install --python /opt/raven-serving/vllm-cohere2/bin/python -r serving/vllm-cohere2/requirements.txt
+# engine and shim both from that venv
+CUDA_VISIBLE_DEVICES=0 RAVEN_SERVE_PORT=8000 \
+  /opt/raven-serving/vllm-cohere2/bin/python serving/launch.py CohereLabs/cohere-transcribe-2.0-vllm &
+SHIM_PORT=8002 SHIM_UPSTREAM=http://127.0.0.1:8000 \
+  /opt/raven-serving/vllm-cohere2/bin/python serving/vllm/shim.py &
 ```
 
 `python serving/launch.py <model> --print` shows the exact command without

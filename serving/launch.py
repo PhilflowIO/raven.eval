@@ -3,16 +3,23 @@
     python serving/launch.py <recipe-id | model-id>            start it (exec)
     python serving/launch.py <recipe-id | model-id> --print    the command, as JSON
     python serving/launch.py <recipe-id | model-id> --engine   vllm | nemo | transformers
+    python serving/launch.py <recipe-id | model-id> --env      the serving environment
+                                                               (vllm | nemo | vllm-<name>)
     python serving/launch.py <recipe-id | model-id> --identity {"id", "sha256"}
     python serving/launch.py --list                            every recipe id and model
     python serving/launch.py <stream-id | model-id> --streaming [--print | --identity]
                                                                the model's LIVE server
                                                                (streaming.toml)
 
-Run it with the Python of the engine's environment: the NeMo venv for ``nemo``
-recipes, the vLLM venv for ``vllm`` and ``transformers`` recipes (the ``vllm``
-executable is taken from beside that interpreter). The process is replaced by
-the server, so a supervisor's signals reach the server directly.
+Run it with the Python of the recipe's serving environment, which ``--env``
+names: a directory under ``serving/`` whose ``requirements.txt`` the venv is
+built from. That is ``nemo`` for NeMo recipes and ``vllm`` for vLLM and
+transformers recipes, unless a vLLM recipe pins its own engine (``engine_env``,
+e.g. ``vllm-cohere2``). The ``vllm`` executable is taken from beside that
+interpreter. A vLLM or transformers recipe refuses to start when the
+interpreter's installed vLLM is not the exact version its environment pins:
+another engine would answer under this recipe's name. The process is replaced
+by the server, so a supervisor's signals reach the server directly.
 
 What this starts is the *engine*. For ``vllm`` and ``transformers`` recipes the
 harness talks to ``vllm/shim.py`` in front of it (same environment, its own
@@ -60,9 +67,12 @@ from recipe import (
     FLOAT_FORMATS,
     SERVING_DIR,
     VLLM_SCHEMES,
+    engine_env,
     identity,
     load_recipes,
+    requirements_file,
     resolve,
+    vllm_pin,
 )
 
 DEFAULT_HOST = "127.0.0.1"
@@ -198,6 +208,39 @@ def build(
     # It overrides the host's value on purpose.
     extra["VLLM_PLUGINS"] = ",".join(recipe.get("vllm_plugins", []))
     return argv, extra
+
+
+def installed_vllm() -> str | None:
+    """The vLLM version installed beside this interpreter, or None."""
+    from importlib import metadata
+
+    try:
+        return metadata.version("vllm")
+    except metadata.PackageNotFoundError:
+        return None
+
+
+def check_engine_env(recipe: dict[str, Any], installed: str | None) -> None:
+    """Refuse unless this interpreter has exactly the vLLM the recipe's environment pins.
+
+    ``installed`` is :func:`installed_vllm` of the running interpreter. Only the
+    environments holding vLLM are checked (vllm and transformers recipes, the
+    stand-in runs in the vLLM venv too); a NeMo recipe has nothing to compare.
+    Two venvs hold vLLM since one recipe pins its own engine, so starting the
+    right recipe with the wrong venv is one path away, and it would serve,
+    report the other engine in x_raven.engine and be recorded under it.
+    """
+    if recipe["engine"] not in ("vllm", "transformers"):
+        return
+    env = engine_env(recipe)
+    want = vllm_pin(env)
+    if installed != want:
+        raise LaunchError(
+            f"this interpreter ({sys.executable}) has vllm {installed or '(not installed)'}, "
+            f"the recipe runs in the serving environment {env!r}, which pins vllm {want} "
+            f"({requirements_file(env).relative_to(SERVING_DIR.parent)}). Start it with "
+            f"that environment's python (launch.py <recipe> --env names it)."
+        )
 
 
 def _gpus(env: dict[str, str], count: int) -> None:
@@ -363,6 +406,11 @@ def _main_streaming(args: argparse.Namespace, recipes: dict[str, dict[str, Any]]
     if args.engine:
         print(recipes[s["base"]]["engine"])
         return 0
+    if args.env:
+        # The Moonshine stream server has its own venv (moonshine/requirements.txt).
+        print("moonshine" if s["protocol"] == "moonshine-voice"
+              else engine_env(streaming.served_recipe(sid, streams, recipes)))
+        return 0
     if args.print:
         cmd, extra = build_stream(sid, streams, recipes, env, python=sys.executable)
         print(json.dumps({"stream": streaming.stream_identity(sid), "argv": cmd, "env": extra},
@@ -370,6 +418,8 @@ def _main_streaming(args: argparse.Namespace, recipes: dict[str, dict[str, Any]]
         return 0
     served = streaming.served_recipe(sid, streams, recipes)
     try:
+        if s["protocol"] == "vllm-realtime":
+            check_engine_env(served, installed_vllm())
         if s.get("device", "cuda") != "cpu":
             _gpus(env, served["precision"]["tensor_parallel"])
         _disk_floor(served, env)
@@ -392,6 +442,8 @@ def main(argv: list[str] | None = None) -> int:
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--print", action="store_true", help="print the command, start nothing")
     mode.add_argument("--engine", action="store_true", help="print the recipe's engine")
+    mode.add_argument("--env", action="store_true",
+                      help="print the serving environment whose venv runs the recipe")
     mode.add_argument("--identity", action="store_true", help="print {id, sha256}")
     mode.add_argument("--list", action="store_true", help="list every recipe")
     ap.add_argument("--streaming", action="store_true",
@@ -413,15 +465,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.engine:
         print(recipe["engine"])
         return 0
+    if args.env:
+        print(engine_env(recipe))
+        return 0
     if args.identity:
         print(json.dumps(identity(rid)))
         return 0
     if args.print:
         cmd, extra = build(recipe, rid, env, python=sys.executable)
-        print(json.dumps({"recipe": identity(rid), "argv": cmd, "env": extra}, indent=2))
+        print(json.dumps({"recipe": identity(rid), "engine_env": engine_env(recipe),
+                          "argv": cmd, "env": extra}, indent=2))
         return 0
 
     try:
+        check_engine_env(recipe, installed_vllm())
         _gpus(env, recipe["precision"]["tensor_parallel"])
         _disk_floor(recipe, env)
     except LaunchError as exc:

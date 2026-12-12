@@ -1,0 +1,54 @@
+# Environment of ONE recipe: cohere-transcribe-2.0 (recipes.toml, engine_env =
+# "vllm-cohere2"). Same roles as vllm/requirements.txt (engine, shim), a
+# different engine: no vLLM release serves Cohere Transcribe 2 yet. Its model
+# class (CohereAsrV2 in cohere_asr.py, model_type cohere_asr_v2) and the
+# transcript_mode field of /v1/audio/transcriptions arrived with
+# vllm-project/vllm#73094, merged on main as 3f413d2445a4aa9bb4d985c5b1d9b13480c5a671
+# on 2026-12-09; v0.35.0 shipped the day before without it. Every other vLLM
+# recipe stays on the shared pin (vllm/requirements.txt), so their rows keep
+# answering to one engine; this recipe's rows answer to this one, and
+# x_raven.engine names it ("vllm 0.35.0rc1.dev664+g3f413d244").
+#
+# The engine is vLLM's own prebuilt wheel of exactly that merge commit
+# (https://wheels.vllm.ai/3f413d2445a4aa9bb4d985c5b1d9b13480c5a671/vllm/). The
+# commit's default x86_64 wheel is built against CUDA 13.0 like vllm 0.33.0's:
+# it pins torch 2.14.0 (the PyPI wheel bundles the CUDA 13.0 runtime, needs an
+# NVIDIA driver >= 580) and torchaudio 2.11.1. A cu132 build exists beside it
+# and is not used: it would move torch's CUDA runtime as well. The URL is the
+# pin, and its #sha256 fragment makes the installer refuse any other bytes.
+# launch.py reads the version from the wheel's file name and refuses to start
+# the recipe under an interpreter whose installed vLLM is another version.
+#
+# Every version that decides output is exact, as in vllm/requirements.txt (read
+# its header for why flashinfer comes as three packages from two indexes). The
+# commit pins flashinfer-python 0.7.6.post1 itself; cubin and jit-cache follow it.
+# transformers stays at the shared environment's 5.20.2: the commit allows
+# >=5.18.0,<5.28.0, the model's config class is vLLM's own
+# (vllm/transformers_utils/configs/cohere_asr_v2.py) and the checkpoint ships no
+# remote code, so a newer transformers would change nothing this model needs and
+# would be one more difference to the other rows.
+#
+#   uv venv --python 3.12 <venv>
+#   uv pip install --python <venv>/bin/python -r serving/vllm-cohere2/requirements.txt
+#
+# Resolved (uv pip compile, Python 3.12, x86_64 Linux, 2026-12-12): torch 2.14.0,
+# torchaudio 2.11.1, transformers 5.20.2, flashinfer-python 0.7.6.post1.
+# Built with exactly the two commands above on the bench host (2026-12-12,
+# driver 615, no CUDA toolkit), default index strategy; served the smoke there.
+# Not installed here: NeMo Speech and raven-vllm-plugin; this recipe loads no
+# vLLM plugin (vllm_plugins is empty, launch.py sets VLLM_PLUGINS="").
+#
+# Retire this environment once a vLLM release carries #73094 and the shared pin
+# moves to it: drop engine_env from the recipe, then delete this directory.
+--extra-index-url https://flashinfer.ai/whl/cu130
+--extra-index-url https://flashinfer.ai/whl
+vllm[audio] @ https://wheels.vllm.ai/3f413d2445a4aa9bb4d985c5b1d9b13480c5a671/vllm-0.35.0rc1.dev664%2Bg3f413d244-cp38-abi3-manylinux_2_28_x86_64.whl#sha256=115c2d540cbfd563fb5736c3446f858cc8b9fa98fe9d62df6d6bc4e4c7c8fce1
+flashinfer-python==0.7.6.post1
+flashinfer-cubin==0.7.6.post1
+flashinfer-jit-cache==0.7.6.post1+cu130
+transformers==5.20.2
+librosa==1.0.0
+fastapi>=0.115
+uvicorn>=0.30
+httpx>=0.27
+python-multipart>=0.0.9

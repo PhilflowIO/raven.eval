@@ -24,6 +24,16 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
 ## [Unreleased]
 
 ### Added
+- **A recipe can pin its own engine** (#149). Until now every vLLM row answered
+  to one engine (`serving/vllm/requirements.txt`, vLLM 0.33.0). A model that no
+  pinned vLLM release can serve now names its own serving environment
+  (`engine_env`, `serving/vllm-<name>/requirements.txt`); its rows report that
+  engine in `x_raven.engine`, its recipe hash covers that environment's pins, and
+  `launch.py` refuses to start a vLLM recipe under an interpreter whose vLLM is
+  not the one its environment pins. Every other row stays on the shared pin. The
+  first such recipe is `cohere-transcribe-2.0` (vLLM main at 3f413d24,
+  vllm-project/vllm#73094). Recipes can also fix `decoding.transcript_mode`,
+  which the shim then sends with every request.
 - **Live-streaming capacity** (#107): `python -m raven_asr.stream` opens N live
   sessions at once (N = 1, 2, 4, …, 128) against one server, each playing
   utterances of a seeded FLEURS + avemio pool in real time in the model's own

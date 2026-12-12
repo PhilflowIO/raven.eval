@@ -25,3 +25,8 @@ reason = "Production's STT box batches at most 4 clips collected within 15 ms (R
 base = "cohere-transcribe-03-2026"
 env = { RAVEN_SERVE_GPU_MEM = "0.85", RAVEN_SERVE_MAX_NUM_SEQS = "64" }
 reason = "The published recipe is sized to share a 24 GB card (gpu_mem 0.4, 16 sequences). A production STT box gives the engine the card (0.85 leaves room for the 1.4 GB co-tenant on the bench host) and as many sequences as the sweep sends at most (64), so the curve shows the engine's limit, not the recipe's sharing budget."
+
+[variants."cohere-transcribe-2.0@dedicated"]
+base = "cohere-transcribe-2.0"
+env = { RAVEN_SERVE_GPU_MEM = "0.85", RAVEN_SERVE_MAX_NUM_SEQS = "64" }
+reason = "As for cohere-transcribe-03-2026@dedicated: the published recipe is sized to share a 24 GB card (gpu_mem 0.22, 16 sequences). A production STT box gives the engine the card (0.85 leaves room for the 1.4 GB co-tenant on the bench host) and as many sequences as the sweep sends at most (64), so the curve shows the engine's limit, not the recipe's sharing budget."

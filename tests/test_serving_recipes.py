@@ -488,6 +488,7 @@ _MEASURED_PRECISION = {
     "primeline-parakeet": ("fp32", "fp32"),
     "nvidia-nemotron-labs-unified-asr-0.6b": ("fp32", "fp32"),
     "cohere-transcribe-03-2026": ("bf16", "bf16"),
+    "cohere-transcribe-2.0": ("bf16", "bf16"),
     "granite-speech-4.1-2b-plus": ("bf16", "bf16"),
     "phi-4-multimodal": ("bf16", "bf16"),
     "moss-transcribe-diarize": ("bf16", "bf16"),
@@ -788,3 +789,150 @@ def test_a_recipe_names_only_installed_plugins(tmp_path: Path) -> None:
         recipe.load_recipes(_with_precision(
             tmp_path, ckpt, engine="nemo",
             args='vllm_plugins = ["nemo_speechlm"]\n'))
+
+
+# ── per-recipe engine pin (issue #149) ──────────────────────────────────────
+
+COHERE_2 = "cohere-transcribe-2.0"
+
+
+def test_every_recipe_but_one_runs_in_its_engines_shared_environment() -> None:
+    envs = {rid: recipe.engine_env(r) for rid, r in RECIPES.items()}
+    assert {rid for rid, env in envs.items() if env not in ("vllm", "nemo")} == {COHERE_2}
+    for rid, r in RECIPES.items():
+        if rid != COHERE_2:
+            assert envs[rid] == ("nemo" if r["engine"] == "nemo" else "vllm"), rid
+    assert envs[COHERE_2] == "vllm-cohere2"
+
+
+def test_the_shared_vllm_pin_is_untouched() -> None:
+    assert recipe.vllm_pin("vllm") == "0.33.0"
+
+
+def test_cohere_2_runs_on_the_vllm_commit_that_added_its_model() -> None:
+    """vllm-project/vllm#73094, merge commit 3f413d24: no release carries it yet."""
+    text = recipe.requirements_file("vllm-cohere2").read_text()
+    assert recipe.vllm_pin("vllm-cohere2") == "0.35.0rc1.dev664+g3f413d244"
+    (url,) = re.findall(r"^vllm\[audio\] @ (\S+)$", text, re.MULTILINE)
+    assert url.startswith(
+        "https://wheels.vllm.ai/3f413d2445a4aa9bb4d985c5b1d9b13480c5a671/")
+    # The wheel's bytes are pinned, not only its name.
+    assert re.search(r"#sha256=[0-9a-f]{64}$", url)
+    # Everything else that decides output is exact, and the FlashInfer kernels
+    # match the FlashInfer the commit pins (see the shared environment's tests).
+    pins = _pins(text)
+    for name in ("flashinfer-python", "flashinfer-cubin", "flashinfer-jit-cache",
+                 "transformers", "librosa"):
+        assert name in pins, name
+    version, _, cuda = pins["flashinfer-jit-cache"].partition("+")
+    assert version == pins["flashinfer-python"] == pins["flashinfer-cubin"]
+    indexes = [u.rstrip("/") for u in re.findall(r"^--extra-index-url (\S+)$", text, re.MULTILINE)]
+    assert f"https://flashinfer.ai/whl/{cuda}" in indexes and "https://flashinfer.ai/whl" in indexes
+    assert ">=" not in "".join(
+        line for line in text.splitlines()
+        if line.startswith(("vllm", "flashinfer", "transformers", "torch", "librosa")))
+
+
+def test_a_recipe_hashes_the_requirements_of_its_own_environment() -> None:
+    assert "vllm-cohere2/requirements.txt" in recipe.engine_files(RECIPES[COHERE_2])
+    assert "vllm/requirements.txt" not in recipe.engine_files(RECIPES[COHERE_2])
+    qwen = recipe.engine_files(RECIPES["qwen3-asr-1.7b"])
+    assert qwen == recipe.ENGINE_FILES["vllm"]
+
+
+def test_editing_the_own_pin_moves_only_that_recipes_hash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    base = {rid: recipe.recipe_sha256(rid, RECIPES) for rid in (COHERE_2, "qwen3-asr-1.7b")}
+    copy = tmp_path / "serving"
+    files = {f for files in recipe.ENGINE_FILES.values() for f in files}
+    files.add("vllm-cohere2/requirements.txt")
+    for rel in files:
+        (copy / rel).parent.mkdir(parents=True, exist_ok=True)
+        (copy / rel).write_bytes((SERVING / rel).read_bytes())
+    monkeypatch.setattr(recipe, "SERVING_DIR", copy)
+    assert recipe.recipe_sha256(COHERE_2, RECIPES) == base[COHERE_2]
+    (copy / "vllm-cohere2" / "requirements.txt").write_text("vllm[audio]==9.9.9\n")
+    assert recipe.recipe_sha256(COHERE_2, RECIPES) != base[COHERE_2]
+    assert recipe.recipe_sha256("qwen3-asr-1.7b", RECIPES) == base["qwen3-asr-1.7b"]
+    (copy / "vllm" / "requirements.txt").write_text("vllm[audio]==9.9.9\n")
+    assert recipe.recipe_sha256("qwen3-asr-1.7b", RECIPES) != base["qwen3-asr-1.7b"]
+
+
+@pytest.mark.parametrize(("name", "installed"), [
+    (COHERE_2, "0.35.0rc1.dev664+g3f413d244"),
+    ("qwen3-asr-1.7b", "0.33.0"),
+    ("granite-speech-5.0-470m-turboctc", "0.33.0"),  # the stand-in shares the vLLM venv
+    ("primeline-parakeet", None),  # NeMo: no vLLM to compare
+])
+def test_the_right_interpreter_starts_its_recipe(name: str, installed: str | None) -> None:
+    launch.check_engine_env(RECIPES[name], installed)
+
+
+@pytest.mark.parametrize(("name", "installed", "env"), [
+    (COHERE_2, "0.33.0", "vllm-cohere2"),
+    (COHERE_2, None, "vllm-cohere2"),
+    ("qwen3-asr-1.7b", "0.35.0rc1.dev664+g3f413d244", "vllm"),
+])
+def test_the_wrong_interpreter_is_refused(name: str, installed: str | None, env: str) -> None:
+    with pytest.raises(launch.LaunchError, match=f"serving environment '{env}'"):
+        launch.check_engine_env(RECIPES[name], installed)
+
+
+def test_launch_refuses_the_wrong_venv_before_anything_starts(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(launch, "installed_vllm", lambda: "0.33.0")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    started: list[object] = []
+    monkeypatch.setattr(launch, "_fetch", lambda *_a: started.append("fetch"))
+    monkeypatch.setattr(launch.os, "execvpe", lambda *_a: started.append("exec"))
+    assert launch.main([COHERE_2]) == 1
+    assert started == []
+    assert "vllm-cohere2" in capsys.readouterr().err
+
+
+def test_env_mode_names_the_venv_a_recipe_needs(capsys: pytest.CaptureFixture[str]) -> None:
+    for name, env in ((COHERE_2, "vllm-cohere2"), ("CohereLabs/cohere-transcribe-03-2026", "vllm"),
+                      ("primeline-parakeet", "nemo")):
+        assert launch.main([name, "--env"]) == 0
+        assert capsys.readouterr().out.strip() == env
+
+
+@pytest.mark.parametrize(("value", "match"), [
+    ('"vllm"', "is the default"),
+    ('"nemo"', "vllm-<name>"),
+    ('"vllm-does-not-exist"', "does not exist"),
+])
+def test_an_engine_env_must_name_an_existing_vllm_environment(
+    tmp_path: Path, value: str, match: str
+) -> None:
+    bad = tmp_path / "r.toml"
+    bad.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "vllm"\nweights_gb = 1\n'
+                   f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
+                   f'{_DECODING["vllm"]}\n{_PRECISION}\nengine_env = {value}\n')
+    with pytest.raises(recipe.RecipeError, match=match):
+        recipe.load_recipes(bad)
+
+
+def test_only_vllm_recipes_may_pin_their_own_engine(tmp_path: Path) -> None:
+    bad = tmp_path / "r.toml"
+    bad.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "nemo"\nweights_gb = 1\n'
+                   f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
+                   f'{_DECODING["nemo"]}\n{_PRECISION}\ncheckpoint_file = "m.nemo"\n'
+                   'engine_env = "vllm-cohere2"\n')
+    with pytest.raises(recipe.RecipeError, match="do not apply"):
+        recipe.load_recipes(bad)
+
+
+@pytest.mark.parametrize("mode", ["verbatim", "clean"])
+def test_a_transcript_mode_is_one_vllm_accepts(tmp_path: Path, mode: str) -> None:
+    ok = tmp_path / "r.toml"
+    ok.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "vllm"\nweights_gb = 1\n'
+                  f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
+                  f'decoding = {{ mode = "greedy", max_tokens = 8, transcript_mode = "{mode}" }}\n'
+                  f'{_PRECISION}\n')
+    assert recipe.load_recipes(ok)["x"]["decoding"]["transcript_mode"] == mode
+    ok.write_text(ok.read_text().replace(f'"{mode}"', '"literal"'))
+    with pytest.raises(recipe.RecipeError, match="transcript_mode"):
+        recipe.load_recipes(ok)
