@@ -135,7 +135,11 @@ summ = json.load(open(os.path.join(HERE, "summ.json")))
 f = float
 BEST = min(sub, key=lambda m: f(sub[m]["macro_wer"]))
 BEST_OPEN = min((m for m in sub if sub[m]["hosting"] != "api"), key=lambda m: f(sub[m]["macro_wer"]))
-TOP = {m for m, b in boot.items() if m == BEST or (b["p_best_holm"] and f(b["p_best_holm"]) >= 0.05)}
+# Top group: not distinguishable from the best in the paired permutation test with Holm
+# correction (permutation.py -> permutation_tests.csv); the bootstrap gives intervals and ranks.
+PERM = [r for r in rd("permutation_tests.csv") if r["family"] == "subset_vs_best"]
+assert PERM and all(r["ref"] == BEST for r in PERM), "permutation_tests.csv uses another reference"
+TOP = {BEST} | {r["model_id"] for r in PERM if f(r["p_perm_holm"]) >= 0.05}
 N_BOX = sum(1 for m in sub if sub[m]["hosting"] == "box")
 SRC = "Source: Raven STT benchmark (raven_eval), runs 2026-06-07 to 2026-12-12; strict German normalisation."
 
@@ -145,7 +149,7 @@ rows = [r for r in rows if f(r["macro_wer"]) < 15]  # 3 outliers listed in the c
 fig, ax = plt.subplots(figsize=(7.2, 9.6))
 ntop = sum(1 for r in rows if r["model_id"] in TOP)
 ax.axhspan(len(rows) - ntop + 0.5, len(rows) + 0.5, color="#ebf4ff", zorder=0)
-ax.text(13.8, len(rows) - ntop + 0.8, f"top group: {ntop} systems not distinguishable\nfrom the best (paired bootstrap, Holm)", ha="right", va="bottom", fontsize=6.8, color=BLUE_DARK)
+ax.text(13.8, len(rows) - ntop + 0.8, f"top group: {ntop} systems not distinguishable\nfrom the best (paired permutation test, Holm)", ha="right", va="bottom", fontsize=6.8, color=BLUE_DARK)
 for i, r in enumerate(rows):
     m = r["model_id"]; b = boot[m]; y = len(rows) - i
     lo, hi, w = f(b["boot_lo"]), f(b["boot_hi"]), f(r["macro_wer"])
@@ -165,8 +169,8 @@ ax.set_xlabel("WER, % (mean of four corpora; bar = 95 % CI)")
 ax.plot([], [], "o", color=BLUE, label="self-hosted, one RTX 3090 (or two)")
 ax.plot([], [], "o", color=BLUE, mfc="white", label="self-hosted, rented cloud GPU")
 ax.plot([], [], "^", color=FAINT, label="paid API")
-ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.80), frameon=False, fontsize=7)
-fig.suptitle(f"{len(TOP)} systems cannot be told apart from the best; three of them are self-hosted", x=0.01, ha="left", fontsize=10, fontweight="bold", color=INK)
+ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.62), frameon=False, fontsize=7)
+fig.suptitle(f"{len(TOP)} systems cannot be told apart from the best; {sum(1 for m in TOP if sub[m]['hosting'] != 'api')} of them are self-hosted", x=0.01, ha="left", fontsize=10, fontweight="bold", color=INK)
 fig.text(0.01, 0.005, wrap(SRC + " 198 utterances, 4,512 reference words, identical for every system. Not shown (WER > 15 %): Mistral Voxtral Small chat API 16.45, VibeVoice-ASR 21.81, gpt-4o-audio-preview 25.50."), fontsize=6.3, color=FAINT)
 fig.subplots_adjust(left=0.42, right=0.98, top=0.95, bottom=0.08)
 fig.savefig(os.path.join(OUT, "fig1_subset_wer.png")); plt.close(fig)
@@ -245,7 +249,7 @@ ax.set_ylabel("WER, full test sets, % (mean of four corpora)")
 ax.plot([], [], "o", color=BLUE, label="one RTX 3090"); ax.plot([], [], "s", color=BLUE, mfc="white", label="two RTX 3090 (tensor parallel)")
 ax.plot([], [], color=TEAL, ls="--", label="accuracy/throughput frontier")
 ax.legend(loc="upper right", frameon=False, fontsize=7.5)
-fig.suptitle("Cohere Transcribe 2.0 and Granite Speech 5.0 470M form the frontier on one RTX 3090", x=0.01, ha="left", fontsize=10, fontweight="bold", color=INK)
+fig.suptitle("Frontier of the measured runs on one RTX 3090 (at 8 vs 4 parallel requests)", x=0.01, ha="left", fontsize=10, fontweight="bold", color=INK)
 fig.text(0.01, 0.01, wrap("Source: raven.eval campaigns 2026-11-02 to 2026-12-12, 16,023 utterances (48.9 h of audio) per model, vLLM 0.33 (Cohere 2.0: vLLM 0.35) / NeMo 3.1 / Transformers 5.20, greedy decoding. RTFx at different concurrency is not directly comparable.", 150),
          fontsize=6.0, color=FAINT)
 fig.subplots_adjust(left=0.08, right=0.98, top=0.92, bottom=0.15)
@@ -271,12 +275,12 @@ for i, m in enumerate(order):
 ax.set_yticks([]); ax.set_xlim(0, 27); ax.set_ylim(0, len(order) + 1)
 ax.plot([], [], "o", color=FAINT, label="frequent words (100+ occurrences in the references)")
 ax.plot([], [], "o", color=BLUE, label="words that occur once (25,512 tokens)")
-ax.legend(loc="upper right", frameon=False, fontsize=7.2)
+ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, frameon=False, fontsize=6.8)
 ax.set_xlabel("Share of reference words not matched in the alignment, %")
 fig.suptitle("Rare words fail four to nine times as often as common ones", x=0.01, ha="left", fontsize=10, fontweight="bold", color=INK)
 fig.text(0.01, 0.01, "Source: raven.eval predictions, full test sets of the four corpora (357,677 reference words per model); strict normalisation; models sorted by WER.",
          fontsize=6.0, color=FAINT)
-fig.subplots_adjust(left=0.36, right=0.98, top=0.93, bottom=0.12)
+fig.subplots_adjust(left=0.36, right=0.98, top=0.89, bottom=0.12)
 fig.savefig(os.path.join(OUT, "fig4_rare_words.png")); plt.close(fig)
 
 # ---------------------------------------------------------------- tables.md
