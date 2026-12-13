@@ -83,4 +83,4 @@ httpx>=0.27
 python-multipart>=0.0.9
 nemo_toolkit[asr] @ git+https://github.com/PhilflowIO/Speech.git@2bd9dcb68570d254684c6ecdf21dc3bbfdb1ead2
 peft==0.21.2
-raven-vllm-plugin @ git+https://github.com/PhilflowIO/raven.eval.git@5b96937809756735befc37268ca1e0884b2f6bb0#subdirectory=serving/vllm/plugin
+raven-vllm-plugin @ git+https://github.com/Raven-meeting-platform/raven.eval.git@5b96937809756735befc37268ca1e0884b2f6bb0#subdirectory=serving/vllm/plugin

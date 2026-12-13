@@ -125,7 +125,7 @@ def test_the_entry_point_is_the_plugin_recipes_name() -> None:
 def test_the_plugin_is_installed_from_a_commit_of_this_repository() -> None:
     requirements = (ROOT / "serving" / "vllm" / "requirements.txt").read_text()
     assert re.search(
-        r"^raven-vllm-plugin @ git\+https://github\.com/PhilflowIO/raven\.eval\.git"
+        r"^raven-vllm-plugin @ git\+https://github\.com/Raven-meeting-platform/raven\.eval\.git"
         r"@[0-9a-f]{40}#subdirectory=serving/vllm/plugin$",
         requirements,
         re.MULTILINE,
