@@ -1,6 +1,6 @@
 model_id,eur_per_1000min,billing,price_note,url,checked
 aws-transcribe-de,22.08,per_second,USD 0.024/min T1 batch list,https://aws.amazon.com/transcribe/pricing/,2026-09-01 (added)
-azure-mai-transcribe-1-5,5.52,per_second,USD 0.36/h (MAI-Transcribe-1 card; 1.5 not separately published),https://azure.microsoft.com/pricing/details/cognitive-services/speech-services/,unknown
+azure-mai-transcribe-1-5,5.52,per_second,"USD 0.36/h list price (MAI-Transcribe-1.5 model card, 2026-06-02; Azure pricing page shows no separate 1.5 figure)",https://microsoft.ai/pdf/MAI-Transcribe-1.5-Model-Card.PDF,2026-12-14
 azure-mai-transcribe-2-5,1.53,per_second,USD 0.10/h promotional meter until 2026-12-31 (list USD 0.36/h); verified 2026-12-04,"https://prices.azure.com/api/retail/prices (northeurope, Fast Transcription Promo)",2026-12-04
 dashscope-qwen-audio-3-asr-diarize,1.93,per_second,USD 0.000035/s Singapore (verified 2026-09-10),https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-filetrans,2026-09-10
 dashscope-qwen-audio-3-asr-filetrans,1.93,per_second,USD 0.000035/s Singapore (verified 2026-09-10),https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-filetrans,2026-09-10
@@ -22,6 +22,6 @@ openai-gpt-4o-mini-transcribe,1.61,per_token,median derived from reported tokens
 openai-gpt-4o-transcribe-diarize,,per_token,not reported: no usage returned,https://platform.openai.com/docs/pricing,unknown
 openai-whisper-1,5.52,per_second,USD 0.006/min,https://platform.openai.com/docs/pricing,2026-05-13 (added)
 openrouter-chirp-3,14.72,per_second,USD 0.016/min via reseller,https://openrouter.ai/google/chirp-3,2026-06-09 (added)
-reson8-prerecorded,3.33,per_second,EUR 20 per 100 h Pro tier (2026-09-01),Reson8 pricing page (URL not recorded),2026-09-01
+reson8-prerecorded,3.33,per_second,EUR 20 per 100 h Pro tier as of 2026-09-01 (tier confirmed by a third-party transcript of the page dated 2026-10-07; repriced since),https://www.reson8.dev/pricing,2026-09-01
 speechmatics-enhanced,,per_second,excluded from price analysis 2026-12-13: UNVERIFIED: last publicly cited USD 1.04/h,https://www.speechmatics.com/pricing,unverified
 speechmatics-melia-1,,per_second,excluded from price analysis 2026-12-13: UNVERIFIED: no public rate; approximated at enhanced rate,https://www.speechmatics.com/pricing,unverified
