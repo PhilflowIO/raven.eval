@@ -1,16 +1,9 @@
-import collections
-import glob
-import json
-import os
-import sys
-
+import json,sys,os,collections,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-HERE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','tables')
+from err import analyse, normalize_strict_de, R, load, HERE  # HERE = ../tables
+from stats import EXCLUDED
 import jiwer
-from err import R, analyse, load, normalize_strict_de
-
 from raven_eval_core.entities import entity_hit_rate
-
 S=HERE+'/'
 refs=json.load(open(S+'refs.json'))
 C2S={'avemio-german-mixed-test':'avemio-german-mixed-test','fleurs-de':'fleurs','mls-german':'mls-de','voxpopuli-de':'voxpopuli-de'}

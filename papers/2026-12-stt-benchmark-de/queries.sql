@@ -1,6 +1,6 @@
 -- Paper 4: German STT benchmark. Every SQL statement that produced a number in
--- paper-en.md / paper-de.md (v2). Database: raven_eval (read-only route pg-eval),
--- executed 2026-12-13. Lens: wer_strict (flow.raven api/scripts/lib/wer_metrics.py,
+-- the preprint (v7, 2026-12-14). Database: raven_eval (read-only route pg-eval),
+-- stage 1 executed 2026-12-13, stage 2 (Q14) 2026-12-14. Lens: wer_strict (flow.raven api/scripts/lib/wer_metrics.py,
 -- normalize_strict_de). Corpus WER = sum(edits) / sum(reference words), with
 -- edits = wer_strict * ref_word_count. This also counts empty hypotheses, for
 -- which the sub/ins/del_ columns are 0 by construction (Q3).
@@ -8,7 +8,8 @@
 -- fixture_lang = 'de', the four corpora below; one row per (model_id, fixture_id):
 -- the latest run (eval_runs.ts DESC), then run_idx ASC.
 -- Freeze: only runs before 2026-12-13 (r.ts < '2026-12-13'), so later runs do not
--- change the published tables. The newest run inside the window is
+-- change the published tables (stage 2, Q14, is listed by run ID instead). The newest
+-- run inside the window is
 -- box-cohere-transcribe-2.0, 2026-12-12 19:52 UTC (run 2026-12-12T19-52-09Z-raveneval-086140b3).
 -- Excluded systems:
 --   elevenlabs-scribe-v1: 323 of 400 requests failed in its only run (2026-06-08).
@@ -16,11 +17,12 @@
 -- Every statement keeps only the published models in :published_models (psql
 -- variable, set below); elevenlabs-scribe-v1 is not in it.
 -- Statistics (bootstrap intervals, rank ranges, Holm-corrected paired tests) are
--- computed offline by data/stats.py from the output of Q5a; the number-spelling
--- analysis by data/number_spelling.py.
--- Offline steps (error analysis, numeric-entity hit rate) are in data/err.py and
--- data/err_api.py; their inputs are the public references committed in raven.eval
--- and the hypotheses from Q13.
+-- computed offline by scripts/stats.py from the output of Q5a and Q14, the permutation
+-- tests by scripts/permutation.py; the number-spelling analysis by
+-- scripts/number_spelling.py.
+-- Offline steps (error analysis, numeric-entity hit rate, CER) are in scripts/err.py,
+-- scripts/err_api.py and scripts/api_full.py; their inputs are the public references committed in raven.eval
+-- and the hypotheses from Q13/Q14 (not published).
 
 \set published_models '(''aws-transcribe-de'',''azure-mai-transcribe-1-5'',''azure-mai-transcribe-2-5'',''box-cohere-transcribe-03-2026'',''box-cohere-transcribe-2.0'',''box-ibm-granite-speech-4.1-2b-plus'',''box-ibm-granite-speech-5.0-2b'',''box-ibm-granite-speech-5.0-470m-turboctc'',''box-microsoft-phi-4-multimodal'',''box-microsoft-vibevoice-asr'',''box-moonshine-streaming-small-de'',''box-nemotron-3.5-transcribe-30b-a4b-w8a16'',''box-nvidia-canary-1b-v2'',''box-nvidia-nemotron-3.5-asr-streaming-0.6b'',''box-nvidia-nemotron-labs-unified-asr-0.6b'',''box-nvidia-parakeet-tdt-0.6b-v3'',''box-openai-whisper-large-v3'',''box-openai-whisper-large-v3-turbo'',''box-openmoss-transcribe-diarize'',''box-primeline-parakeet'',''box-primeline-whisper-large-v3-german'',''box-primeline-whisper-large-v3-turbo-german'',''box-qwen3-asr-1.7b'',''box-voxtral-mini-3b-2507'',''box-voxtral-mini-4b-realtime-2602'',''box-voxtral-small-24b-2507-fp8'',''dashscope-qwen-audio-3-asr-diarize'',''dashscope-qwen-audio-3-asr-filetrans'',''dashscope-qwen3-asr-flash'',''dashscope-qwen3-asr-flash-filetrans'',''dashscope-qwen3-omni-flash'',''dashscope-qwen3-omni-turbo'',''elevenlabs-scribe-v2'',''gemini-2.5-flash'',''gemini-3-5-transcribe'',''gladia-solaria-1'',''google-chirp-3'',''groq-whisper-large-v3-turbo'',''mistral-voxtral-mini-2507'',''mistral-voxtral-mini-2602'',''mistral-voxtral-small-2507'',''modal-crisperwhisper'',''modal-openai-whisper-large-v3'',''modal-primeline-parakeet'',''modal-primeline-whisper-large-v3-german'',''modal-primeline-whisper-large-v3-turbo-german'',''modal-qwen3-asr-1.7b'',''modal-voxtral-mini-3b-2507'',''openai-gpt-4o-audio-preview'',''openai-gpt-4o-mini-transcribe'',''openai-gpt-4o-transcribe-diarize'',''openai-whisper-1'',''openrouter-chirp-3'',''reson8-prerecorded'',''speechmatics-enhanced'',''speechmatics-melia-1'')'
 
@@ -56,7 +58,7 @@ FROM eval_results WHERE success AND audio_publishable AND fixture_lang='de' AND 
   AND split_part(fixture_id,'#',1) IN ('avemio-german-mixed-test','mls-german','voxpopuli-de','fleurs-de')
 GROUP BY 1;
 
--- Q4  Table 3 point estimates: full test sets, 23 self-hosted models (macro WER over four corpora,
+-- Q4  Table 4 point estimates: full test sets, 23 self-hosted models (macro WER over four corpora,
 --     95 % interval by ratio-estimator linearisation per corpus)
 WITH latest AS (
  SELECT DISTINCT ON (e.model_id, e.fixture_id) e.model_id, split_part(e.fixture_id,'#',1) corpus,
@@ -99,8 +101,8 @@ SELECT c.model_id, min(c.hc) hc, max(c.d) d,
  sum(c.k) utts, sum(c.n) words
 FROM c JOIN v USING(model_id,corpus) GROUP BY 1 ORDER BY 4;
 
--- Q5a Per-utterance export behind Table 2, Table 3, the bootstrap and the tests
---     (data/utterances.csv.gz; input of data/stats.py). One row per system and
+-- Q5a Per-utterance export behind Tables 2 and 4, the bootstrap and the tests
+--     (tables/utterances.csv.gz; input of scripts/stats.py). One row per system and
 --     utterance on the four public corpora; run once per model_id.
 WITH latest AS (
  SELECT DISTINCT ON (e.model_id, e.fixture_id) e.model_id, e.hosting_class hc, e.fixture_id,
@@ -113,7 +115,7 @@ SELECT model_id, min(hc) hc, max(ts)::date last_run,
        string_agg(fixture_id||'|'||wer_strict||'|'||coalesce(wer_permissive::text,'')||'|'||coalesce(wer_verbatim::text,'')||'|'||n, ';' ORDER BY fixture_id) rows
 FROM latest WHERE model_id = :'model_id' GROUP BY 1;
 
--- Q6  (v1 ran the bootstrap in SQL with B = 1000.) v2 computes it in data/stats.py:
+-- Q6  (v1 ran the bootstrap in SQL with B = 1000.) since v2 it is computed in scripts/stats.py:
 --     percentile bootstrap, stratified by corpus, paired, B = 10,000 (subset) and
 --     2,000 (full sets), numpy seed 20261213; two-sided p with +1 correction; Holm
 --     within each family (vs best, vs best open model; full sets: vs best open
@@ -156,7 +158,7 @@ FROM c GROUP BY 1 ORDER BY 2;
 SELECT * FROM provider_model_scorecard
 WHERE model_id IN ('box-cohere-transcribe-03-2026','mistral-voxtral-mini-2602') LIMIT 10;
 
--- Q9  Throughput per RTX 3090 (Table 3): corpus throughput = sum audio s / sum wall s
+-- Q9  Throughput per RTX 3090 (Table 4, Figure 4): corpus throughput = sum audio s / sum wall s
 SELECT model_id, count(*) nds, sum(n_samples) n,
  round((sum(throughput_audio_s)/sum(throughput_wall_s))::numeric,1) rtfx_pooled,
  round(min(throughput_rtfx)::numeric,1) rmin, round(max(throughput_rtfx)::numeric,1) rmax,
@@ -194,7 +196,7 @@ FROM eval_corpus_metrics WHERE control_delta_pp IS NOT NULL;
 
 -- Q13 Hypotheses of the API models on the common subset, for the error analysis.
 --     Run twice: with model_id < 'e' and with model_id >= 'e'. Joined offline with
---     the public references committed in raven.eval (data/api_subset.json).
+--     the public references committed in raven.eval (api_subset.json, not published).
 --     26 published APIs x 198 utterances = 5,148 rows; 7 APIs (1,386 rows) have
 --     no stored transcript. All 3,762 rows with a transcript reproduce the stored
 --     wer_strict.
@@ -207,3 +209,24 @@ WITH latest AS (
 common AS (SELECT fixture_id FROM latest GROUP BY 1 HAVING count(*)=(SELECT count(DISTINCT model_id) FROM latest))
 SELECT model_id, json_agg(json_build_array(fixture_id, wer_strict, transcript) ORDER BY fixture_id) j
 FROM latest JOIN common USING(fixture_id) WHERE hc='public_api' AND model_id < 'e' GROUP BY 1;
+FROM latest JOIN common USING(fixture_id) WHERE hc='public_api' AND model_id < 'e' GROUP BY 1;
+
+-- Q14 Stage 2: the API rows of the stage-1 top group re-measured on the full four test
+--     sets (runs of 2026-12-13/14, harness commit b43fe6fe94, branch
+--     feat/bench-stt-concurrency). Run once per provider with its run IDs; per utterance
+--     the latest successful row wins (the measurement was split into runs and retries).
+--     Executed by scripts/api_full_export.py -> api_full.json.gz (not published: API
+--     transcripts) and tables/utterances_api_full.csv.gz (per-utterance strict WER, input of
+--     stats.py and permutation.py). Run IDs:
+--       dashscope-qwen3-asr-flash, dashscope-qwen3-asr-flash-filetrans:
+--         2026-12-13T17-30-36Z, 2026-12-13T17-37-15Z, 2026-12-13T17-45-44Z, 2026-12-13T21-54-56Z
+--       azure-mai-transcribe-2-5: 2026-12-14T00-16-13Z, 2026-12-14T00-31-42Z, 2026-12-14T02-49-01Z
+--       elevenlabs-scribe-v2:     2026-12-14T00-21-04Z, 2026-12-14T00-38-44Z, 2026-12-14T01-13-02Z
+--       azure-mai-transcribe-1-5: 2026-12-14T00-30-57Z, 2026-12-14T02-25-27Z
+--       reson8-prerecorded:       2026-12-14T00-25-40Z, 2026-12-14T00-38-44Z, 2026-12-14T02-21-31Z, 2026-12-14T10-31-49Z
+--       box-cohere-transcribe-2.0 (cross-check): 2026-12-12T19-52-09Z-raveneval-086140b3
+SELECT DISTINCT ON (fixture_id) fixture_id, wer_strict, ref_word_count, cer, transcript, run_id
+FROM eval_results
+WHERE provider = :'provider' AND run_id = ANY(:'run_ids'::text[]) AND success
+  AND split_part(fixture_id, '#', 1) IN ('avemio-german-mixed-test','fleurs-de','mls-german','voxpopuli-de')
+ORDER BY fixture_id, run_id DESC;

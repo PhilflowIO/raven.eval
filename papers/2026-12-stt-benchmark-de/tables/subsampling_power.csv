@@ -1,0 +1,6 @@
+k_per_corpus,n_utterances,cohere_first_pct,qwen_ahead_pct,any_api_ahead_pct,power_vs_qwen_pct,power_holm_all6_pct,delta_qwen_sd_pp,delta_qwen_95_hw_pp,median_kendall_tau
+50,200,78.3,10.2,18.6,23.2,6.0,0.29,0.59,0.847
+100,400,94.8,2.8,4.6,43.0,23.7,0.21,0.4,0.882
+200,800,99.5,0.3,0.5,70.3,60.4,0.14,0.27,0.901
+400,1600,100.0,0.0,0.0,96.9,96.2,0.09,0.18,0.921
+800,3200,100.0,0.0,0.0,100.0,100.0,0.06,0.1,0.946

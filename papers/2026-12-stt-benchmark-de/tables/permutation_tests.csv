@@ -135,3 +135,15 @@ full_vs_primeline,box-cohere-transcribe-2.0,box-primeline-parakeet,-1.71,0.0001,
 full_vs_primeline,box-cohere-transcribe-03-2026,box-primeline-parakeet,-1.20,0.0001,0.0004,0.0010,0.0040,yes,yes,no
 full_vs_primeline,box-ibm-granite-speech-5.0-470m-turboctc,box-primeline-parakeet,-0.57,0.0001,0.0004,0.0010,0.0040,yes,yes,no
 full_vs_primeline,box-nvidia-parakeet-tdt-0.6b-v3,box-primeline-parakeet,0.36,0.0001,0.0004,0.0010,0.0040,yes,yes,no
+full_api_vs_open,dashscope-qwen3-asr-flash,box-cohere-transcribe-2.0,0.36,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_vs_open,dashscope-qwen3-asr-flash-filetrans,box-cohere-transcribe-2.0,0.42,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_vs_open,reson8-prerecorded,box-cohere-transcribe-2.0,0.49,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_vs_open,elevenlabs-scribe-v2,box-cohere-transcribe-2.0,0.50,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_vs_open,azure-mai-transcribe-2-5,box-cohere-transcribe-2.0,0.52,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_vs_open,azure-mai-transcribe-1-5,box-cohere-transcribe-2.0,0.87,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_cer_vs_open,dashscope-qwen3-asr-flash,box-cohere-transcribe-2.0,0.07,0.0187,0.0192,0.0210,0.0220,yes,yes,no
+full_api_cer_vs_open,dashscope-qwen3-asr-flash-filetrans,box-cohere-transcribe-2.0,0.08,0.0096,0.0192,0.0110,0.0220,yes,yes,no
+full_api_cer_vs_open,reson8-prerecorded,box-cohere-transcribe-2.0,0.13,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_cer_vs_open,elevenlabs-scribe-v2,box-cohere-transcribe-2.0,0.20,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_cer_vs_open,azure-mai-transcribe-2-5,box-cohere-transcribe-2.0,0.28,0.0001,0.0006,0.0010,0.0060,yes,yes,no
+full_api_cer_vs_open,azure-mai-transcribe-1-5,box-cohere-transcribe-2.0,0.45,0.0001,0.0006,0.0010,0.0060,yes,yes,no

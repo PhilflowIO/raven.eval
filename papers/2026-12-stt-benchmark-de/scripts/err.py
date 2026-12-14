@@ -1,21 +1,11 @@
 """Error analysis over raven.eval committed predictions (public references).
 Uses flow.raven's strict-de normalizer (same lens as the DB wer_strict column)."""
-import collections
-import difflib
-import glob
-import json
-import os
-import sys
-
-HERE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','tables')  # inputs and outputs live in ../tables
-R0=os.environ.get('RAVEN_EVAL',os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
+import json,glob,sys,os,collections,difflib
+HERE=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tables')  # inputs and outputs live in ../tables
+R0=os.environ.get("RAVEN_EVAL", os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
 sys.path.insert(0,R0)
+from raven_eval_core.wer import normalize_strict_de  # identical to flow.raven api/scripts/lib/wer_metrics.py
 import jiwer
-
-from raven_eval_core.wer import (
-    normalize_strict_de,  # identical to flow.raven api/scripts/lib/wer_metrics.py
-)
-
 R=R0+'/artifacts'
 SUBS={'avemio-german-mixed-test':'avemio-german-mixed-test','fleurs':'fleurs-de','mls-de':'mls-german','voxpopuli-de':'voxpopuli-de'}
 NUMW=('null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','zig','hundert','tausend','million','milliard','ein','zwanzig','dreißig','dreissig')

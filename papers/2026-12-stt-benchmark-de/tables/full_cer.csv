@@ -1,0 +1,8 @@
+model_id,cer_macro,boot_lo,boot_hi,d_vs_ref_lo,d_vs_ref_hi,p_boot
+box-cohere-transcribe-2.0,2.06,1.92,2.22,0.00,0.00,1.0000
+dashscope-qwen3-asr-flash,2.12,1.98,2.29,0.01,0.13,0.0210
+dashscope-qwen3-asr-flash-filetrans,2.14,2.00,2.29,0.02,0.14,0.0110
+reson8-prerecorded,2.18,2.04,2.34,0.08,0.17,0.0010
+elevenlabs-scribe-v2,2.26,2.11,2.43,0.14,0.26,0.0010
+azure-mai-transcribe-2-5,2.33,2.19,2.49,0.22,0.33,0.0010
+azure-mai-transcribe-1-5,2.50,2.36,2.67,0.39,0.51,0.0010

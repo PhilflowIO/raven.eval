@@ -16,19 +16,14 @@ reference contains no digit ("digit-free"), and the flozi-strict mean (raven.eva
 published lens: number words to digits, transliteration, no filler removal), each
 aligned per utterance. Output: numbers_sensitivity.csv, numbers_refs.json.
 """
-import csv
-import glob
-import json
-import os
-import re
-import sys
-
+import csv, glob, json, os, re, sys
 R = os.environ.get("RAVEN_EVAL", os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
 sys.path.insert(0, R)
-from jiwer import process_words
-
-from raven_eval_core.flozi_wer import utterance_word_errors
-from raven_eval_core.wer import normalize_strict_de
+from jiwer import process_words  # noqa: E402
+from raven_eval_core.wer import normalize_strict_de  # noqa: E402
+from raven_eval_core.flozi_wer import utterance_word_errors  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from stats import EXCLUDED  # noqa: E402
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tables")  # inputs and outputs live in ../tables
 C2S = {"avemio-german-mixed-test": "avemio-german-mixed-test", "fleurs-de": "fleurs", "mls-german": "mls-de", "voxpopuli-de": "voxpopuli-de"}
@@ -108,7 +103,14 @@ if __name__ == "__main__":
         out.append([m, scope, f"{macro(su, lambda f: True):.3f}", f"{macro(su, nd):.3f}", f"{macro(fl, lambda f: True):.3f}",
                     len(yo), hyp_digit, sum(su[f][0] for f in yo), sum(su[f][1] for f in yo)])
         print(out[-1], flush=True)
-    with open(os.path.join(HERE, "numbers_sensitivity.csv"), "w", newline="") as f:
+    out_path = os.path.join(HERE, "numbers_sensitivity.csv")
+    if not api and os.path.exists(out_path):
+        # Without the API hypotheses (a public clone), keep the committed API rows as they
+        # are, so that only the re-computable open-model rows are rewritten.
+        with open(out_path, newline="") as f:
+            kept = [r for r in list(csv.reader(f))[1:] if not r[0].startswith("box-")]
+        out = sorted(out + kept, key=lambda r: (r[0], r[1]))
+    with open(out_path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model_id", "scope", "strict", "strict_digit_free", "flozi_strict", "n_year_ordinal_utts", "hyp_with_digits_on_those", "edits_on_those", "refwords_on_those"])
         w.writerows(out)

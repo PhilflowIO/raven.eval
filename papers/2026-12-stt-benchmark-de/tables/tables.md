@@ -87,9 +87,9 @@
 | VibeVoice-ASR | 2026-11-09 | 10.38 ±1.30 | 8.42 | 8.86 | 8.50 | 15.76 | 25.2 (c=4) | 1 | bf16 | 39.7 | 90.9 |
 | Nemotron 3.5 ASR Streaming 0.6B | 2026-11-04 | 11.36 ±0.33 | 6.18 | 11.49 | 9.78 | 17.99 | 65.2 | 1 | fp32 | 15.3 | 80.7 |
 
-## T5 error profile, full sets
+## T4 error breakdown, full sets, 23 open models
 
-| System | WER (pooled) % | Sub % | Ins % | Del % | Compound split/merge % of errors | Near-miss % of substitutions | Rare-word miss % | Frequent-word miss % | Runaway utt. | Empty outputs |
+| System | Pooled WER % | Sub % | Ins % | Del % | Compound % | Near-miss % of sub | Rare-word miss % | Freq-word miss % | Runaway utts | Empty utts |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Cohere Transcribe 2.0 | 3.16 | 59 | 16 | 25 | 17.0 | 46 | 9.5 | 1.47 | 2 | 1 |
 | Cohere Transcribe 03-2026 | 3.77 | 64 | 11 | 24 | 15.8 | 49 | 11.6 | 1.72 | 0 | 0 |
@@ -114,14 +114,11 @@
 | MOSS Transcribe-Diarize | 8.00 | 70 | 16 | 14 | 12.2 | 42 | 24.8 | 3.08 | 5 | 13 |
 | VibeVoice-ASR | 9.31 | 56 | 28 | 16 | 8.4 | 34 | 22.0 | 3.38 | 13 | 190 |
 | Nemotron 3.5 ASR Streaming 0.6B | 9.03 | 63 | 11 | 25 | 13.9 | 41 | 23.8 | 4.44 | 0 | 73 |
-| **All 23** | 5.56 | 63 | 15 | 22 | 13.0 | 44 | 15.9 | 2.52 | 65 | 342 |
+| **All 23 open models** | **5.56** | **63** | **15** | **22** | **13.0** | **44** | **15.9** | **2.52** | **65** | **342** |
 
-rare/frequent ratio range: 4.4 to 8.6; median 6.7
-compound share range: 8.4 to 17.5
+## T5 error breakdown, common subset (APIs + open models with stored hypotheses)
 
-## T6 error profile, API on subset
-
-| System | WER pooled % | Sub % | Ins % | Del % | Compound % of errors | Near-miss % of subs |
+| System | Subset WER % (pooled) | Sub % | Ins % | Del % | Compound % | Near-miss % of sub |
 |---|---:|---:|---:|---:|---:|---:|
 | Cohere Transcribe 2.0 (3090) | 3.97 | 59 | 16 | 25 | 14.0 | 46 |
 | Alibaba Qwen3-ASR-Flash | 3.99 | 67 | 14 | 19 | 12.8 | 43 |
@@ -165,5 +162,3 @@ compound share range: 8.4 to 17.5
 | Nemotron 3.5 ASR Streaming 0.6B (3090) | 13.25 | 56 | 12 | 32 | 10.2 | 40 |
 | Mistral Voxtral Small 2507 (chat API) | 16.31 | 60 | 15 | 24 | 3.3 | 16 |
 | VibeVoice-ASR (3090) | 20.08 | 30 | 63 | 7 | 4.2 | 30 |
-
-API compound share range on subset: 3.3-17.2, n=19

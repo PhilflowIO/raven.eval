@@ -27,8 +27,12 @@ Families:
   full_vs_primeline  full test sets, the 4 models of betrieb.py vs
                      box-primeline-parakeet; betrieb_public_vs_primeline.csv (p),
                      Holm over these 4 computed here
+  full_api_vs_open   stage 2: the 6 APIs re-measured on the full sets vs the best
+                     box model, WER; full_paired_api.csv (p_boot, p_boot_holm)
+  full_api_cer_vs_open  the same 6 comparisons on CER (character edits / reference
+                     characters per corpus); full_cer.csv (p_boot), Holm computed here
 
-Input:  ../tables/utterances.csv.gz (through stats.py), subset_bootstrap.csv, full_paired.csv,
+Input:  utterances.csv.gz (through stats.py), subset_bootstrap.csv, full_paired.csv,
         betrieb_public_vs_primeline.csv
 Output: permutation_tests.csv (family, model_id, ref, delta_pp, p_perm, p_perm_holm,
         p_boot, p_boot_holm, sig_perm, sig_boot, changed). No existing file is written.
@@ -123,6 +127,20 @@ def main():
     obs, pp = perm_test(E2, N2, PRIMELINE, PRIMELINE_MODELS, rng)
     bholm = S.holm({m: float(bt[m]["p"]) for m in PRIMELINE_MODELS})
     emit("full_vs_primeline", PRIMELINE, obs, pp, {m: (bt[m]["p"], bholm[m]) for m in PRIMELINE_MODELS})
+
+    # ------------------------------------------- stage 2: APIs on the full sets
+    if S.UA:
+        apis = sorted(S.UA)
+        src = {**{m: S.U[m] for m in box}, **S.UA}
+        E4, N4, _ = S.arrays([ref2] + apis, full, src)
+        fa = {r["model_id"]: r for r in read_csv("full_paired_api.csv")}
+        obs, pp = perm_test(E4, N4, ref2, apis, rng)
+        emit("full_api_vs_open", ref2, obs, pp, {m: (fa[m]["p_boot"], float(fa[m]["p_boot_holm"])) for m in apis})
+        Ec, Nc, _ = S.arrays([ref2] + apis, full, S.CU)
+        fc = {r["model_id"]: r for r in read_csv("full_cer.csv")}
+        obs, pp = perm_test(Ec, Nc, ref2, apis, rng)
+        bh = S.holm({m: float(fc[m]["p_boot"]) for m in apis})
+        emit("full_api_cer_vs_open", ref2, obs, pp, {m: (fc[m]["p_boot"], bh[m]) for m in apis})
 
     with open(os.path.join(HERE, OUT), "w", newline="") as f:
         w = csv.writer(f)
