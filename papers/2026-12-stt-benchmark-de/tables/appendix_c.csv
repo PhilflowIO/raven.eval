@@ -1,0 +1,27 @@
+model_id|endpoint|model|language|flags
+aws-transcribe-de|AWS Transcribe StartTranscriptionJob, eu-central-1|standard batch|de-DE|S3 input
+azure-mai-transcribe-1-5|<resource>.cognitiveservices.azure.com /speechtotext/transcriptions:transcribe (2025-10-15), northeurope|enhancedMode mai-transcribe-1.5|locales=[de]|fast transcription, preview
+azure-mai-transcribe-2-5|<resource>.cognitiveservices.azure.com /speechtotext/transcriptions:transcribe (2025-10-15), northeurope|enhancedMode MAI-Transcribe-2.5|locales=[de]|fast transcription
+dashscope-qwen3-asr-flash|dashscope-intl.aliyuncs.com /compatible-mode/v1/chat/completions|qwen3-asr-flash|none sent|audio only, chunks of about 162 s
+dashscope-qwen3-asr-flash-filetrans|dashscope-intl.aliyuncs.com /api/v1/services/audio/asr/transcription (async)|qwen3-asr-flash-filetrans|de|enable_itn=false
+dashscope-qwen-audio-3-asr-filetrans|dashscope-intl.aliyuncs.com /api/v1/services/audio/asr/transcription (async)|qwen-audio-3.0-asr-flash-filetrans|language_hints=[de]|diarization off
+dashscope-qwen-audio-3-asr-diarize|dashscope-intl.aliyuncs.com /api/v1/services/audio/asr/transcription (async)|qwen-audio-3.0-asr-flash-filetrans|language_hints=[de]|diarization on
+dashscope-qwen3-omni-flash|dashscope-intl.aliyuncs.com /compatible-mode/v1/chat/completions|qwen3-omni-flash|German prompt only|text output
+dashscope-qwen3-omni-turbo|dashscope-intl.aliyuncs.com /compatible-mode/v1/chat/completions|qwen-omni-turbo (qwen3-omni-turbo not offered on the international endpoint)|German prompt only|chunks of about 162 s
+elevenlabs-scribe-v2|api.elevenlabs.io /v1/speech-to-text|scribe_v2|deu|diarize off, no audio-event tags
+gladia-solaria-1|api.gladia.io /v2/pre-recorded|none sent (Solaria-1 is the default)|de|diarization
+google-chirp-3|eu-speech.googleapis.com, Speech-to-Text v2 Recognize, location eu|chirp_3|de-DE|sync, inline audio
+openrouter-chirp-3|openrouter.ai /api/v1/audio/transcriptions|google/chirp-3|de|MP3 64 kbps, 55 s chunks
+gemini-2.5-flash|generativelanguage.googleapis.com generate_content|gemini-2.5-flash|German prompt only|temperature 0
+gemini-3-5-transcribe|generativelanguage.googleapis.com /v1beta/interactions|gemini-3.5-transcribe|de-DE|default (verbatim) mode
+groq-whisper-large-v3-turbo|api.groq.com /openai/v1/audio/transcriptions|whisper-large-v3-turbo (falls back to whisper-large-v3 on access errors)|de|verbose_json
+mistral-voxtral-mini-2507|api.mistral.ai /v1/audio/transcriptions|voxtral-mini-2507|de|diarize, segment timestamps
+mistral-voxtral-mini-2602|api.mistral.ai /v1/audio/transcriptions|voxtral-mini-2602|de|diarize, segment timestamps
+mistral-voxtral-small-2507|api.mistral.ai /v1/chat/completions|voxtral-small-2507|German prompt only|MP3 input
+openai-whisper-1|api.openai.com /v1/audio/transcriptions|whisper-1|de|verbose_json
+openai-gpt-4o-mini-transcribe|api.openai.com /v1/audio/transcriptions|gpt-4o-mini-transcribe|de|json
+openai-gpt-4o-transcribe-diarize|api.openai.com /v1/audio/transcriptions|gpt-4o-transcribe-diarize|de|diarized_json; speaker tags removed by the normalizer
+openai-gpt-4o-audio-preview|api.openai.com /v1/chat/completions|gpt-audio first, gpt-4o-audio-preview only if that call fails; served model not stored|German prompt only|text output
+reson8-prerecorded|api.reson8.dev /v1/speech-to-text/prerecorded|single model|de|
+speechmatics-enhanced|eu1.asr.api.speechmatics.com /v2/jobs|enhanced|de|batch, EU1
+speechmatics-melia-1|eu1.asr.api.speechmatics.com /v2/jobs|melia-1|multi (only option the adapter offers for Melia-1)|batch, EU1

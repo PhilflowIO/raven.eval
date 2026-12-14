@@ -1,0 +1,6 @@
+# Generated locally, never committed: refs.json is rewritten by err.py from artifacts/;
+# api_subset.json (Q13) and api_full.json.gz (Q14) hold API transcripts, which are not republished.
+tables/refs.json
+tables/api_subset.json
+tables/api_full.json.gz
+__pycache__/

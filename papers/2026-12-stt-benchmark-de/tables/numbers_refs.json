@@ -1,0 +1,58 @@
+{
+ "full:avemio-german-mixed-test": {
+  "utterances": 9799,
+  "digit": 40,
+  "year": 10,
+  "ordinal": 4,
+  "year_or_ordinal": 14
+ },
+ "full:fleurs-de": {
+  "utterances": 862,
+  "digit": 164,
+  "year": 61,
+  "ordinal": 7,
+  "year_or_ordinal": 63
+ },
+ "full:mls-german": {
+  "utterances": 3394,
+  "digit": 0,
+  "year": 0,
+  "ordinal": 0,
+  "year_or_ordinal": 0
+ },
+ "full:voxpopuli-de": {
+  "utterances": 1968,
+  "digit": 179,
+  "year": 61,
+  "ordinal": 17,
+  "year_or_ordinal": 74
+ },
+ "subset:avemio-german-mixed-test": {
+  "utterances": 50,
+  "digit": 0,
+  "year": 0,
+  "ordinal": 0,
+  "year_or_ordinal": 0
+ },
+ "subset:fleurs-de": {
+  "utterances": 50,
+  "digit": 12,
+  "year": 6,
+  "ordinal": 1,
+  "year_or_ordinal": 6
+ },
+ "subset:mls-german": {
+  "utterances": 50,
+  "digit": 0,
+  "year": 0,
+  "ordinal": 0,
+  "year_or_ordinal": 0
+ },
+ "subset:voxpopuli-de": {
+  "utterances": 48,
+  "digit": 1,
+  "year": 0,
+  "ordinal": 1,
+  "year_or_ordinal": 1
+ }
+}

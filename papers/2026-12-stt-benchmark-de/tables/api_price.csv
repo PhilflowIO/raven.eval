@@ -1,0 +1,27 @@
+model_id,eur_per_1000min,billing,price_note,url,checked
+aws-transcribe-de,22.08,per_second,USD 0.024/min T1 batch list,https://aws.amazon.com/transcribe/pricing/,2026-09-01 (added)
+azure-mai-transcribe-1-5,5.52,per_second,"USD 0.36/h list price (MAI-Transcribe-1.5 model card, 2026-06-02; Azure pricing page shows no separate 1.5 figure)",https://microsoft.ai/pdf/MAI-Transcribe-1.5-Model-Card.PDF,2026-12-14
+azure-mai-transcribe-2-5,1.53,per_second,USD 0.10/h promotional meter until 2026-12-31 (list USD 0.36/h); verified 2026-12-04,"https://prices.azure.com/api/retail/prices (northeurope, Fast Transcription Promo)",2026-12-04
+dashscope-qwen-audio-3-asr-diarize,1.93,per_second,USD 0.000035/s Singapore (verified 2026-09-10),https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-filetrans,2026-09-10
+dashscope-qwen-audio-3-asr-filetrans,1.93,per_second,USD 0.000035/s Singapore (verified 2026-09-10),https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-filetrans,2026-09-10
+dashscope-qwen3-asr-flash,1.93,per_second,USD 0.000035/s International (verified 2026-05-14),https://www.alibabacloud.com/help/en/model-studio/model-pricing,2026-05-14
+dashscope-qwen3-asr-flash-filetrans,1.77,per_second,USD 0.000032/s International (verified 2026-05-14),https://www.alibabacloud.com/help/en/model-studio/model-pricing,2026-05-14
+dashscope-qwen3-omni-flash,4.45,per_token,median derived from reported tokens,https://www.alibabacloud.com/help/en/model-studio/model-pricing,2026-05-14
+dashscope-qwen3-omni-turbo,7.48,per_token,median derived from reported tokens,https://www.alibabacloud.com/help/en/model-studio/model-pricing,2026-05-14
+elevenlabs-scribe-v2,3.37,per_second,USD 0.22/h (verified 2026-09-01),https://elevenlabs.io/pricing/api,2026-09-01
+gemini-2.5-flash,0.67,per_token,median derived from reported tokens,https://ai.google.dev/gemini-api/docs/pricing,2026-05-13 (added)
+gemini-3-5-transcribe,4.60,per_second,vendor blended rate ~USD 0.005/min (2026-09-01),https://ai.google.dev/gemini-api/docs/pricing,2026-09-01
+gladia-solaria-1,9.35,per_second,USD 0.61/h Starter tier (verified 2026-06-07),https://www.gladia.io/pricing,2026-06-07
+google-chirp-3,14.72,per_second,USD 0.016/min list,https://cloud.google.com/speech-to-text/pricing,2026-06-07 (added)
+groq-whisper-large-v3-turbo,0.61,per_second,USD 0.04/h,https://groq.com/pricing,2026-05-13 (added)
+mistral-voxtral-mini-2507,1.84,per_second,USD 0.002/min,https://mistral.ai/pricing,2026-05-13 (added)
+mistral-voxtral-mini-2602,2.76,per_second,USD 0.003/min,https://mistral.ai/pricing,2026-05-13 (added)
+mistral-voxtral-small-2507,,per_token,not reported: audio tokens priced at text rates in our table (unverified),https://mistral.ai/pricing,unknown
+openai-gpt-4o-audio-preview,,per_token,not reported: preview model billed by audio tokens; our usage capture is text-mode,https://platform.openai.com/docs/pricing,2026-05-13 (added)
+openai-gpt-4o-mini-transcribe,1.61,per_token,median derived from reported tokens (USD 1.25/5.00 per M),https://platform.openai.com/docs/pricing,2026-05-13 (added)
+openai-gpt-4o-transcribe-diarize,,per_token,not reported: no usage returned,https://platform.openai.com/docs/pricing,unknown
+openai-whisper-1,5.52,per_second,USD 0.006/min,https://platform.openai.com/docs/pricing,2026-05-13 (added)
+openrouter-chirp-3,14.72,per_second,USD 0.016/min via reseller,https://openrouter.ai/google/chirp-3,2026-06-09 (added)
+reson8-prerecorded,3.33,per_second,EUR 20 per 100 h Pro tier as of 2026-09-01 (tier confirmed by a third-party transcript of the page dated 2026-10-07; repriced since),https://www.reson8.dev/pricing,2026-09-01
+speechmatics-enhanced,,per_second,excluded from price analysis 2026-12-13: UNVERIFIED: last publicly cited USD 1.04/h,https://www.speechmatics.com/pricing,unverified
+speechmatics-melia-1,,per_second,excluded from price analysis 2026-12-13: UNVERIFIED: no public rate; approximated at enhanced rate,https://www.speechmatics.com/pricing,unverified
