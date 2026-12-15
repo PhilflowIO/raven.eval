@@ -5,7 +5,7 @@
     "n_samples": 862,
     "n_dropped": 0,
     "dropped_by_reason": {},
-    "wer_strict_de_pct": 4.2946,
+    "wer_strict_de_pct": 3.577,
     "wer_ci_lo": 3.3037,
     "wer_ci_hi": 4.2561,
     "entity_hit_rate_pct": 79.1946,

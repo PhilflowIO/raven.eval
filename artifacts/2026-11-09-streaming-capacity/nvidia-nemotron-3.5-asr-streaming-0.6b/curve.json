@@ -198,8 +198,8 @@
         "p99": 0.0383
       },
       "send_lag_max_s": 0.0047,
-      "wer_strict_pct": 4.608,
-      "offline_wer_strict_pct": 7.527,
+      "wer_strict_pct": 4.147,
+      "offline_wer_strict_pct": 7.066,
       "probes": {
         "samples": 389,
         "util_mean_pct": 3.9,
@@ -238,8 +238,8 @@
         "p99": 0.0398
       },
       "send_lag_max_s": 0.0047,
-      "wer_strict_pct": 5.517,
-      "offline_wer_strict_pct": 6.838,
+      "wer_strict_pct": 5.051,
+      "offline_wer_strict_pct": 6.605,
       "probes": {
         "samples": 389,
         "util_mean_pct": 7.7,
@@ -278,8 +278,8 @@
         "p99": 0.0568
       },
       "send_lag_max_s": 0.0036,
-      "wer_strict_pct": 5.712,
-      "offline_wer_strict_pct": 6.886,
+      "wer_strict_pct": 5.36,
+      "offline_wer_strict_pct": 6.651,
       "probes": {
         "samples": 388,
         "util_mean_pct": 15.1,
@@ -318,8 +318,8 @@
         "p99": 0.0505
       },
       "send_lag_max_s": 0.0119,
-      "wer_strict_pct": 6.395,
-      "offline_wer_strict_pct": 7.352,
+      "wer_strict_pct": 5.684,
+      "offline_wer_strict_pct": 7.043,
       "probes": {
         "samples": 429,
         "util_mean_pct": 25.3,
@@ -358,8 +358,8 @@
         "p99": 0.1188
       },
       "send_lag_max_s": 0.0119,
-      "wer_strict_pct": 6.772,
-      "offline_wer_strict_pct": 7.949,
+      "wer_strict_pct": 6.163,
+      "offline_wer_strict_pct": 7.587,
       "probes": {
         "samples": 430,
         "util_mean_pct": 40.6,
@@ -398,8 +398,8 @@
         "p99": 0.1
       },
       "send_lag_max_s": 0.0107,
-      "wer_strict_pct": 6.977,
-      "offline_wer_strict_pct": 8.149,
+      "wer_strict_pct": 6.429,
+      "offline_wer_strict_pct": 7.778,
       "probes": {
         "samples": 430,
         "util_mean_pct": 58.3,
@@ -438,8 +438,8 @@
         "p99": 0.0891
       },
       "send_lag_max_s": 0.0039,
-      "wer_strict_pct": 7.017,
-      "offline_wer_strict_pct": 8.103,
+      "wer_strict_pct": 6.536,
+      "offline_wer_strict_pct": 7.763,
       "probes": {
         "samples": 430,
         "util_mean_pct": 66.6,

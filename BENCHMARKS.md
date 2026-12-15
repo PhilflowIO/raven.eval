@@ -285,7 +285,7 @@ run. 500 of 500 utterances returned; 1.50 h of audio, USD 0.15 at the listed
 USD 0.10 per hour. Each artifact also commits `wer_strict_de_pct` — the page's
 strict-de, length-weighted lens (`raven_eval_core.corpus_wer_strict_de_pct`),
 re-scored by `make verify` like the published number — so the page's value is
-computed here and not only next to it: 6.62 / 5.19 / 8.44 / 12.36 % on the four
+computed here and not only next to it: 6.62 / 5.06 / 8.44 / 12.41 % on the four
 read-aloud sets. The two Swiss sets are translation-shaped, so their headline is
 BLEU (43.42 on `spc-test`, 40.65 on `fhnw-all-dialects`, signature in each
 `expected.json`) and the WER beside it is a floor. On `mls-de` the model sometimes
@@ -294,8 +294,8 @@ the reference omits; those are counted as insertions, which is why CER exceeds W
 there.
 
 Its predecessor **Grok Voice Transcribe 1.0** ran on the same samples with the
-same settings (500 of 500, 1.50 h, USD 0.15): strict-de 6.84 / 7.51 / 8.55 /
-11.16 %, BLEU 34.13 (`spc-test`) and 37.10 (`fhnw-all-dialects`). 1.0 returns
+same settings (500 of 500, 1.50 h, USD 0.15): strict-de 6.79 / 7.30 / 8.55 /
+11.26 %, BLEU 34.13 (`spc-test`) and 37.10 (`fhnw-all-dialects`). 1.0 returns
 mostly lower-case text without punctuation, which is why its raw-text CER sits
 above its WER on `fleurs` and `mls-de`; the normalised lenses are unaffected.
 
@@ -315,10 +315,10 @@ scores both models on it, which cancels utterance difficulty (published WER,
 
 So the step is not uniform, and on half of these sets 100 or 50 utterances do
 not rank the two versions at all. The strict-de lens agrees everywhere except
-VoxPopuli, where its interval ends at exactly zero ([+0.00, +2.52]) — a lead
-for 1.0 there, not a settled one. BLEU carries no interval yet, so the Swiss
-BLEU gap (43.42 against 34.13 on `spc-test`, 40.65 against 37.10 on
-`fhnw-all-dialects`) is a point comparison and ranks nothing on its own.
+VoxPopuli, where its interval spans zero ([−0.05, +2.47], since the #156
+normalizer fix) — a lead for 1.0 there, not a settled one. BLEU carries no
+interval yet, so the Swiss BLEU gap (43.42 against 34.13 on `spc-test`, 40.65
+against 37.10 on `fhnw-all-dialects`) is a point comparison and ranks nothing on its own.
 
 **Per dialect region.** "Swiss German" is not one evaluation category —
 KugelAudio's open dialect TTS benchmark protocol reports per locality before
@@ -343,7 +343,7 @@ utterances of `fhnw-all-dialects`; every row of the corpus's `public.tsv` yielde
 a clip (`n_dropped` 0). It ran on the same weights served from Modal instead of
 the AI box; on `Tuda-De` that deployment scores 4.00 % against the 4.02 %
 published above, on the same 414 utterances. Corpus BLEU 48.73, strict-de WER
-31.02 %. Thirteen of the 17 cantons reach the floor (`make analyse
+30.98 %. Thirteen of the 17 cantons reach the floor (`make analyse
 ARTIFACT=artifacts/2026-10-02-fhnw-all-dialects-parakeet-primeline/modal-parakeet`):
 
 | canton | n | WER strict % | 95 % CI | BLEU |
@@ -802,7 +802,7 @@ ARTIFACT=<quantized> COMPARE=<control>`, 10,000 resamples):
 | PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16 | int8 int8-w8a16-marlin, TP 2 | 3.80 | 3.76 | +0.04 | [−0.08, +0.16] | no measurable cost |
 
 The Raven benchmark page scores with its own strict-de lens and shows the same
-comparison as +0.01 pp [−0.05, +0.07] and +0.07 pp [−0.04, +0.20]; both lenses
+comparison as +0.01 pp [−0.05, +0.07] and +0.06 pp [−0.05, +0.17]; both lenses
 say the same thing. The Nemotron W8A16 checkpoint is our own quantization,
 published at
 [PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16](https://huggingface.co/PhilflowIO/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-W8A16)
