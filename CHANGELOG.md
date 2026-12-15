@@ -24,6 +24,18 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
 ## [Unreleased]
 
 ### Added
+
+- **Whole-recording WER, with the errors at the cuts counted apart**
+  (`raven_asr/longform_eval/`). Every public set here is short clips, so it
+  cannot see what cutting an hour of audio costs. The new suite scores a model
+  on recordings of 20–70 min as one aligned string pair, cut three ways: by
+  Raven's production planner itself (called, not re-implemented:
+  `prod_plan.py`), only at pauses the reference marks (`oracle`), or by the
+  server (`native`). It reports where each error sits relative to the cuts:
+  within ±1 s / ±2 s of a cut inside running speech, a request edge or a
+  splice, against the background rate and a pseudo-cut control. It also counts
+  reference words the VAD never sent. Both lenses (flozi-strict with the
+  corrected normalizer, glm-de).
 - **Every WER run records how it split long audio** (#158). The same model
   scored on two serving setups can differ because one cuts long clips and the
   other does not, and until now nothing said which. A WER `summary.json` now
