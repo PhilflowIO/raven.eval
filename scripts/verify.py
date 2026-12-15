@@ -72,8 +72,10 @@ The published Raven ASR numbers come from the german-asr runner, whose
 the published number. The concrete divergences (each would move WER):
 
   1. Number handling. flozi runs ``alpha2digit(text,"de")`` — number *words*
-     -> *digits* ("drei" -> "3"). raven_eval_core runs ``num2words`` in the
-     OPPOSITE direction (digits -> words). Opposite canonical forms.
+     -> *digits* ("drei" -> "3") — and stops there. ``normalize_strict_de``
+     goes on to spell every digit string back in one canonical reading
+     (``num2words``; years in hundreds, ordinals by value) and expands clitics
+     ("geht's" -> "geht es"), which flozi fuses ("gehts").
   2. Fillers. flozi-strict does NOT strip fillers (that is a separate
      ``compute_wer_filler_tolerant_pct`` variant). ``normalize_strict_de``
      strips äh/ähm/… unconditionally, deleting reference words -> different WER.
