@@ -145,5 +145,26 @@
       "--out",
       "/mnt/modelle/stt-bench/results/nvidia__NVIDIA-Nemotron-3.5-Transcribe-30B-A4B"
     ]
-  }
+  },
+  "longform": {
+    "mode": "whole_clip",
+    "where": null,
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": null,
+    "boundary": null,
+    "vad": null,
+    "condition_on_previous_text": null,
+    "pieces": null,
+    "note": "none: the whole clip goes into one chat request, bounded by max_model_len 16384",
+    "source": "serving/recipes.toml [recipes.\"nemotron-3.5-transcribe-30b-a4b-bf16-control\"].chunking"
+  },
+  "post_hoc": [
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe nemotron-3.5-transcribe-30b-a4b-bf16-control sha256 ff0e21808411; serving/ at raven.eval b3f06027dfe1 (the run's own commit) hashes to exactly that, and its chunking reads 'none: the whole clip goes into one chat request, bounded by max_model_len 16384', which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
+    }
+  ]
 }
