@@ -38,3 +38,34 @@ jobs:
         run: uv sync --locked --extra dev
       - name: Tier-1 re-score committed predictions
         run: uv run python scripts/verify.py
+
+  # The glm-de lens (raven_eval_core/glm_wer.py) applies the German equivalence
+  # list with a Python port of NIST sclite's GLM rewrite. This job builds the
+  # real SCTK at a pinned commit (tarball checked against its sha256) and runs
+  # the cross-check: csrfilt.sh must rewrite a committed artifact byte for byte
+  # like the port, and sclite must count the same errors. SCTK is a public-domain
+  # NIST work with a use-and-redistribute notice (LICENSE.md in its repo); it is
+  # built here, never vendored.
+  sclite-crosscheck:
+    runs-on: ubuntu-latest
+    env:
+      SCTK_COMMIT: 9688a26882a688132a5e414cadcb4c19b6fffaba  # v2.4.12, 2023-11-27
+      SCTK_SHA256: 23a8cd4269b8de4adfdf0e75929db85935ad92a16cca004f5a573e04a6a8448c
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5
+        with:
+          enable-cache: true
+      - name: Build pinned SCTK
+        run: |
+          curl -sSfL "https://github.com/usnistgov/SCTK/archive/${SCTK_COMMIT}.tar.gz" -o "$RUNNER_TEMP/sctk.tgz"
+          echo "${SCTK_SHA256}  $RUNNER_TEMP/sctk.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/sctk"
+          tar xzf "$RUNNER_TEMP/sctk.tgz" -C "$RUNNER_TEMP/sctk" --strip-components=1
+          make -C "$RUNNER_TEMP/sctk" config
+          make -C "$RUNNER_TEMP/sctk" all
+          make -C "$RUNNER_TEMP/sctk" install
+          echo "SCTK_BIN=$RUNNER_TEMP/sctk/bin" >> "$GITHUB_ENV"
+      - name: Cross-check the glm-de lens against sclite
+        run: uv run --locked --extra dev --extra asr pytest -q tests/test_glm_wer.py -rs
