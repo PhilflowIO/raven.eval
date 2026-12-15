@@ -24,8 +24,8 @@ words of three and up are digits ("neunzehnhundertvierzig" -> "1940"), "ß" is
 Where the list comes from. Every class was seeded from the error regions of the
 committed predictions (``scripts/glm_de_evidence.py`` re-derives them): the
 regions where reference and transcript differ, under the published lens, across
-all 204 committed ``predictions_*.jsonl``. The counts quoted per class are from
-that run. A pair is in the list only if both sides are correct German for the
+the 202 committed ``predictions_*.jsonl`` (the two ``_demo`` fixtures excluded).
+The counts quoted per class are from that run. A pair is in the list only if both sides are correct German for the
 same spoken words; frequent pairs that are real recognition errors ("indem" /
 "in dem", "erstelle" / "er stelle", "sowie" / "so wie") are deliberately absent.
 
@@ -65,10 +65,12 @@ HEADER = """\
 # ---------------------------------------------------------------------------
 
 # Open vs closed spelling that the Duden admits both ways (or that the 1996/2006
-# reforms moved), so neither form is a mistake. Evidence: 23,840 compound
-# split/merge regions in the committed predictions (6 % of all error regions);
-# these are the most frequent pairs that are spelling variants of the same
-# words. Canonical = closed form.
+# reforms moved), so neither form is a mistake. Evidence: 31,498 of the 636,141
+# error regions in the committed predictions are compound split/merges (same
+# letters, different word breaks); these are the most frequent pairs that are
+# spelling variants of the same words. Most of the rest are real errors
+# ("erstelle" / "er stelle") or hyphenation, which a word list cannot reach (see
+# BENCHMARKS.md). Canonical = closed form.
 COMPOUNDS: list[tuple[str, str, str]] = [
     ("so dass", "sodass", "Duden: both; 460 regions, 24 systems"),
     ("um so", "umso", "Duden: both; 263 regions"),

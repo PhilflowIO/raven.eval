@@ -363,3 +363,15 @@ these deps yourself from PyPI under their own terms. But anyone who ships a
 *bundled* wheel, container image, or other combined/derived distribution that
 includes these libraries inherits their GPL/LGPL copyleft obligations. Bundle
 accordingly.
+
+The glm-de WER lens adds no dependency and no vendored code:
+
+  - NIST SCTK (sclite, csrfilt.sh, rfilter1) — developed at the National
+    Institute of Standards and Technology (https://github.com/usnistgov/SCTK).
+    NIST-developed software is not subject to copyright protection in the
+    United States and may be used, copied, modified and redistributed under
+    the notice in SCTK's LICENSE.md. raven.eval does not vendor it: the
+    German equivalence list (raven_eval_core/glm/de.glm) is written in SCTK's
+    GLM format, raven_eval_core/glm_wer.py re-implements the GLM rewrite
+    semantics in Python, and CI builds SCTK from source at a pinned commit
+    (9688a26, v2.4.12) only to cross-check that re-implementation against it.
