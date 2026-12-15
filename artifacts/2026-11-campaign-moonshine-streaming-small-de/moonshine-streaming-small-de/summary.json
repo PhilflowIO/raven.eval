@@ -664,6 +664,25 @@
       "why": "these subsets finished before per-subset manifests were recorded; the operator states they ran under this summary's run_manifest",
       "tool": "raven_asr.resummarize",
       "at": "2026-11-09T17:15:38.186Z"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe moonshine-streaming-small-de sha256 023fdf3e5224; serving/ at raven.eval f25c72ed3185 (the run's own commit) hashes to exactly that, and its chunking reads \"none: the whole clip in one generate(); max_new_tokens is the smaller of the model card's formula (6.5 tokens per second of audio + 2) and decoding.max_tokens\", which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "whole_clip",
+    "where": null,
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": null,
+    "boundary": null,
+    "vad": null,
+    "condition_on_previous_text": null,
+    "pieces": null,
+    "note": "none: the whole clip in one generate(); max_new_tokens is the smaller of the model card's formula (6.5 tokens per second of audio + 2) and decoding.max_tokens",
+    "source": "serving/recipes.toml [recipes.\"moonshine-streaming-small-de\"].chunking"
+  }
 }

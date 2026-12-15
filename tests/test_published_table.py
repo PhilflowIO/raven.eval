@@ -55,15 +55,15 @@ _DER_COLUMNS = {
     10: "der_classic_filemean",
 }
 _DER_WIDTH, _DER_N = 14, 12          # model | dataset | 9 numbers | CI | n | run
-_WER_COLUMNS = {3: "wer_pct", 5: "cer_pct", 7: "entity_hit_rate_pct",
-                10: "n_runaway", 11: "runaway_edit_share_pct"}
+_WER_COLUMNS = {4: "wer_pct", 6: "cer_pct", 8: "entity_hit_rate_pct",
+                11: "n_runaway", 12: "runaway_edit_share_pct"}
 #: "[lo, hi]" cells, each bound to its two expected.json fields.
-_WER_INTERVALS = {4: ("wer_ci_lo", "wer_ci_hi"), 8: ("entity_ci_lo", "entity_ci_hi")}
-_WER_N_ENTITIES = 9
-_WER_WIDTH, _WER_N = 14, 6
-_WER_PRECISION, _WER_DATASET = 1, 2
-# model | precision | subset | wer | CI | cer | n | numbers hit | CI | numbers |
-# loops | loop edits % | run | ref
+_WER_INTERVALS = {5: ("wer_ci_lo", "wer_ci_hi"), 9: ("entity_ci_lo", "entity_ci_hi")}
+_WER_N_ENTITIES = 10
+_WER_WIDTH, _WER_N = 15, 7
+_WER_PRECISION, _WER_LONGFORM, _WER_DATASET = 1, 2, 3
+# model | precision | long audio | subset | wer | CI | cer | n | numbers hit | CI |
+# numbers | loops | loop edits % | run | ref
 
 
 def _linked_rows() -> list[tuple[str, list[str], Path]]:
@@ -112,6 +112,7 @@ def published_rows(metric: str = "der") -> list[dict]:
             "model_cell": cells[0],
             "dataset_cell": cells[1] if is_der else cells[_WER_DATASET],
             "precision_cell": None if is_der else cells[_WER_PRECISION],
+            "longform_cell": None if is_der else cells[_WER_LONGFORM],
             "values": values,
             "n": int(cells[n_idx]),
             "n_entities": None if is_der else int(cells[_WER_N_ENTITIES]),
@@ -306,4 +307,25 @@ def test_every_published_wer_row_names_the_precision_its_artifact_recorded(row: 
     assert row["precision_cell"].rstrip("¹²³⁴⁵") == want, (
         f"{row['artifact'].relative_to(REPO_ROOT)} [{subset}] publishes precision "
         f"{row['precision_cell']!r}, the artifact records {want!r}"
+    )
+
+
+@pytest.mark.parametrize(
+    "row", published_rows("wer"),
+    ids=lambda r: f"{r['artifact'].name}-{r['dataset_cell'][:18]}",
+)
+def test_every_published_wer_row_names_how_its_run_split_long_audio(row: dict):
+    """#158: rows of one model on two setups show the long-audio handling of each.
+
+    The cell is the artifact's own ``longform`` block (``raven_asr.longform.label``),
+    so it cannot say more than the run (or its backfill) recorded. A footnote
+    marker after the cell is allowed.
+    """
+    from raven_asr.longform import label
+
+    summary = json.loads((row["artifact"] / "summary.json").read_text(encoding="utf-8"))
+    want = label(summary["longform"])
+    assert row["longform_cell"].rstrip("¹²³⁴⁵⁶⁷⁸⁹") == want, (
+        f"{row['artifact'].relative_to(REPO_ROOT)} publishes long audio "
+        f"{row['longform_cell']!r}, the artifact records {want!r}"
     )

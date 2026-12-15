@@ -186,6 +186,32 @@ def test_a_current_summary_without_its_manifest_fails_verify(
     assert "requires a run_manifest" in rows[0]["detail"]
 
 
+def test_a_wer_run_names_how_it_splits_long_audio(tmp_path: Path, demo_wer_run):
+    """The declaration of the model's adapter or recipe, as the run used it (#158)."""
+    from raven_asr import longform
+    from raven_asr.config import KNOWN_MODELS
+
+    summary = demo_wer_run(tmp_path / "results" / "demo-model")
+    declared = longform.declared_for(KNOWN_MODELS["primeline/whisper-large-v3-german"])
+    assert summary["longform"] == declared
+    assert longform.summary_longform_problem(summary) == ""
+
+
+def test_a_wer_summary_without_its_split_fails_verify(tmp_path: Path, demo_wer_run):
+    """Two rows of one model must be able to say why they differ; this one cannot."""
+    from raven_asr import promote as promote_mod
+
+    results = tmp_path / "results" / "demo-model"
+    demo_wer_run(results)
+    dest = promote_mod.promote(results, tmp_path / "artifacts", run_name="demo")
+    summary = json.loads((dest / "summary.json").read_text())
+    del summary["longform"]
+    (dest / "summary.json").write_text(json.dumps(summary))
+    all_ok, rows = verify.verify(tmp_path / "artifacts")
+    assert not all_ok
+    assert "longform" in rows[0]["detail"]
+
+
 def test_promote_refuses_a_summary_in_an_unknown_format(tmp_path: Path, demo_wer_run):
     from raven_asr import promote as promote_mod
 

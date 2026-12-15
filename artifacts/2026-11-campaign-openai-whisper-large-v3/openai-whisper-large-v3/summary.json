@@ -664,6 +664,25 @@
       "why": "these subsets finished before per-subset manifests were recorded; the operator states they ran under this summary's run_manifest",
       "tool": "raven_asr.resummarize",
       "at": "2026-11-09T17:15:38.189Z"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe openai-whisper-large-v3 sha256 a3fe32dfbb45; serving/ at raven.eval f25c72ed3185 (the run's own commit) hashes to exactly that, and its chunking reads \"engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window\", which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "split_above",
+    "where": "engine",
+    "above_s": 30,
+    "window_s": 30,
+    "overlap_s": 0,
+    "boundary": "quiet_point",
+    "vad": null,
+    "condition_on_previous_text": false,
+    "pieces": "batched",
+    "note": "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window",
+    "source": "serving/recipes.toml [recipes.\"openai-whisper-large-v3\"].chunking"
+  }
 }

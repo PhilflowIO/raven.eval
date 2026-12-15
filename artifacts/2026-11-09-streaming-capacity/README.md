@@ -4,7 +4,8 @@ How many simultaneous live speaker tracks one GPU carries. One RTX 3090 (24 GB),
 shared with a running 1.4 GB text-embedding server; the harness ran on the same
 host. Measured with `python -m raven_asr.stream` at raven.eval `b69bad5`, one
 model at a time; WER re-scored with `--rescore` at `ef8787f` (output parser on
-both sides, #111 — no number moved).
+both sides, #111 — no number moved), and again for the strict-de normalizer
+fix (#156; old and new per step in CHANGELOG).
 
 Each step opens N sessions at once. Every session plays utterances from one
 seeded pool (all of FLEURS German test + a seeded 2,000 of the avemio German
@@ -18,9 +19,9 @@ is the same model's offline prediction of exactly those utterances.
 
 | Model | Streaming setting | Max N, p95 final ≤ 1.0 s, no errors | p95 final at that N | p50 first partial | WER stream / offline at that N | Server VRAM |
 |---|---|---:|---:|---:|---:|---:|
-| Voxtral-Mini-4B-Realtime-2602 (vLLM 0.33.0) | 480 ms delay, 80 ms chunks | **16** | 0.97 s | 1.8 s | 4.50 / 4.47 % | 20.2 GiB (pre-allocated, 0.85) |
-| nemotron-3.5-asr-streaming-0.6b (NeMo, cache-aware) | [56, 6] = 560 ms chunks | **≥ 128** (largest step) | 0.08 s | 1.7 s | 7.02 / 8.10 % | 8.9 GiB |
-| nemotron-labs-unified-asr-0.6b (NeMo, buffered) | 5.6 / 0.16 / 0.40 s | **16** | 0.09 s | 1.8 s | 4.79 / 3.97 % | 3.6 GiB |
+| Voxtral-Mini-4B-Realtime-2602 (vLLM 0.33.0) | 480 ms delay, 80 ms chunks | **16** | 0.97 s | 1.8 s | 4.41 / 4.39 % | 20.2 GiB (pre-allocated, 0.85) |
+| nemotron-3.5-asr-streaming-0.6b (NeMo, cache-aware) | [56, 6] = 560 ms chunks | **≥ 128** (largest step) | 0.08 s | 1.7 s | 6.54 / 7.76 % | 8.9 GiB |
+| nemotron-labs-unified-asr-0.6b (NeMo, buffered) | 5.6 / 0.16 / 0.40 s | **16** | 0.09 s | 1.8 s | 4.66 / 3.95 % | 3.6 GiB |
 | moonshine-streaming-small-de | — | skipped | | | | |
 
 Where each one breaks: Voxtral at 32 (p95 1.95 s; GPU at 96 % from 16 on) and

@@ -34,6 +34,23 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
   only: no published number changes. `make analyse ... LENS=glm-de`;
   `scripts/glm_lens_compare.py` prints every system under both lenses
   (BENCHMARKS.md, "A second lens").
+- **Every WER run records how it split long audio** (#158). The same model
+  scored on two serving setups can differ because one cuts long clips and the
+  other does not, and until now nothing said which. A WER `summary.json` now
+  carries `longform`: `mode` (`whole_clip`, `split_above`, `stream`,
+  `provider`, or `unknown` for a backfill that could not tell), who cuts
+  (`where`), above which length (`above_s`), the piece length and overlap, how
+  a cut is placed (`boundary`, `vad`), whether a piece is decoded with the text
+  of the one before, whether pieces are batched, the declaration in words and
+  where it is declared (`raven_asr/longform.py`). A self-hosted model declares
+  it in its serving recipe (`serving/recipes.toml` `chunking`, now a table
+  instead of a sentence, so every recipe hash changes once); a Modal app, a
+  hosted API and the streaming adapter in `raven_asr/longform.py`, from which
+  the Modal adapter takes its routing threshold and the streaming adapter its
+  chunk. The declaration is part of the hashed run config, a model without one
+  does not start, and `make verify` fails a WER summary without the block.
+  Committed artifacts carry a backfilled block and a `post_hoc` step
+  (`longform-backfill`) naming the evidence; no score changes.
 - **A recipe can pin its own engine** (#149). Until now every vLLM row answered
   to one engine (`serving/vllm/requirements.txt`, vLLM 0.33.0). A model that no
   pinned vLLM release can serve now names its own serving environment
@@ -61,6 +78,285 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
   (`moonshine-voice`, int8, CPU only; #114), its curve labelled CPU and int8.
 
 ### Changed
+- **strict-de reads every writing convention of a number or clitic the same**
+  (#156). `normalize_strict_de` charged correct transcripts for the convention
+  the reference used: `1940` became `eintausendneunhundertvierzig` (spoken
+  `neunzehnhundertvierzig`), `geht's` became `geht s`, `am 3. Mai` became the
+  cardinal `drei`, and lowercasing ran before number expansion, so `Komma`
+  stayed capitalised. Numbers now go through their value (spelled numbers to
+  digits with `alpha2digit`, then one canonical spelled reading: years
+  1100–1999 in hundreds, ordinals by value, decimals digit by digit, clock times
+  with `:` or `.`, thousands grouped by dot, space or Swiss apostrophe, dates,
+  `%`, `€`), apostrophe clitics and a closed list of fused verb clitics are
+  expanded, and case folding runs last. What a single canonical form cannot
+  decide is listed in the `raven_eval_core.wer` docstring and left to a
+  multi-reference lens (#157).
+
+  | input | before | after |
+  |---|---|---|
+  | `im Jahr 1940` | `im jahr eintausendneunhundertvierzig` | `im jahr neunzehnhundertvierzig` |
+  | `geht's` | `geht s` | `geht es` |
+  | `am 3. Mai` | `am drei mai` | `am dritte mai` (= `am dritten Mai`) |
+  | `2,5 Prozent` | `zwei Komma fünf prozent` | `zwei komma fünf prozent` |
+
+  **The published flozi-strict numbers do not move.** The flozi lens already
+  meets years, ordinals and decimals in both directions through `alpha2digit`;
+  it fuses clitics (`gehts` ≠ `geht es`) and stays verbatim, because expanding
+  them would move 182 predictions files by up to 0.79 pp away from flozi's
+  normalization and its dataset-card anchors (`flozi_wer` docstring).
+
+  **Every committed strict-de number was re-scored** from the committed
+  predictions through promotion's own function: `wer_strict_de_pct` in 32
+  `expected.json` (193 of 199 subsets change, 125 by more than 0.05 pp) and the
+  streaming curves' `wer_strict_pct` / `offline_wer_strict_pct` (`--rescore`;
+  the offline-predictions mapping reproduced all 26 committed steps exactly
+  under the old normalizer first). The largest moves are down, on spoken and
+  dialect sets where hypotheses write numbers as digits; the largest move up,
+  phi-4-multimodal on `spc-test` (+1.01 pp), is one runaway utterance of
+  ~500 comma-separated zeros that now reads as one word per digit. Prose in
+  `BENCHMARKS.md` and the streaming READMEs follows; the strict-de paired
+  interval of Grok Voice 2.0 − 1.0 on VoxPopuli now spans zero
+  ([−0.05, +2.47], was [+0.00, +2.52]). The paper in `papers/2026-12-stt-benchmark-de`
+  was scored with the old lens; its README now says to reproduce it at `6ada15c`.
+
+  <details><summary>wer_strict_de_pct, before → after, every committed subset</summary>
+
+  | artifact | subset | before % | after % | Δ pp |
+  |---|---|--:|--:|--:|
+  | `xai-grok-voice-transcribe-1.0` (2026-09-18-avemio-german-mixed-test-grok-voice-transcribe-1-0) | `avemio-german-mixed-test` | 6.8409 | 6.7853 | -0.0556 |
+  | `xai-grok-voice-transcribe-2.0` (2026-09-18-avemio-german-mixed-test-grok-voice-transcribe-2-0) | `avemio-german-mixed-test` | 6.6185 | 6.6185 | +0.0000 |
+  | `xai-grok-voice-transcribe-1.0` (2026-09-18-fhnw-all-dialects-grok-voice-transcribe-1-0) | `fhnw-all-dialects` | 40.2954 | 40.2954 | +0.0000 |
+  | `xai-grok-voice-transcribe-2.0` (2026-09-18-fhnw-all-dialects-grok-voice-transcribe-2-0) | `fhnw-all-dialects` | 44.3038 | 44.3038 | +0.0000 |
+  | `xai-grok-voice-transcribe-1.0` (2026-09-18-fleurs-grok-voice-transcribe-1-0) | `fleurs` | 7.5105 | 7.2996 | -0.2109 |
+  | `xai-grok-voice-transcribe-2.0` (2026-09-18-fleurs-grok-voice-transcribe-2-0) | `fleurs` | 5.1899 | 5.0633 | -0.1266 |
+  | `xai-grok-voice-transcribe-1.0` (2026-09-18-mls-de-grok-voice-transcribe-1-0) | `mls-de` | 8.5544 | 8.5544 | +0.0000 |
+  | `xai-grok-voice-transcribe-2.0` (2026-09-18-mls-de-grok-voice-transcribe-2-0) | `mls-de` | 8.4423 | 8.4423 | +0.0000 |
+  | `xai-grok-voice-transcribe-1.0` (2026-09-18-spc-test-grok-voice-transcribe-1-0) | `spc-test` | 49.8630 | 49.4521 | -0.4109 |
+  | `xai-grok-voice-transcribe-2.0` (2026-09-18-spc-test-grok-voice-transcribe-2-0) | `spc-test` | 41.2329 | 41.2329 | +0.0000 |
+  | `xai-grok-voice-transcribe-1.0` (2026-09-18-voxpopuli-de-grok-voice-transcribe-1-0) | `voxpopuli-de` | 11.1575 | 11.2617 | +0.1042 |
+  | `xai-grok-voice-transcribe-2.0` (2026-09-18-voxpopuli-de-grok-voice-transcribe-2-0) | `voxpopuli-de` | 12.3566 | 12.4088 | +0.0522 |
+  | `modal-parakeet` (2026-10-02-fhnw-all-dialects-parakeet-primeline) | `fhnw-all-dialects` | 31.0195 | 30.9768 | -0.0427 |
+  | `cohere-transcribe-03-2026` (2026-11-campaign-cohere-transcribe-03-2026) | `avemio-german-mixed-test` | 3.0360 | 3.0217 | -0.0143 |
+  | `cohere-transcribe-03-2026` (2026-11-campaign-cohere-transcribe-03-2026) | `fhnw-all-dialects` | 30.3574 | 30.3111 | -0.0463 |
+  | `cohere-transcribe-03-2026` (2026-11-campaign-cohere-transcribe-03-2026) | `fleurs` | 4.1662 | 4.0314 | -0.1348 |
+  | `cohere-transcribe-03-2026` (2026-11-campaign-cohere-transcribe-03-2026) | `mls-de` | 3.5298 | 3.4961 | -0.0337 |
+  | `cohere-transcribe-03-2026` (2026-11-campaign-cohere-transcribe-03-2026) | `spc-test` | 29.9618 | 29.8893 | -0.0725 |
+  | `cohere-transcribe-03-2026` (2026-11-campaign-cohere-transcribe-03-2026) | `voxpopuli-de` | 7.4920 | 7.4850 | -0.0070 |
+  | `cohere-transcribe-03-2026` (2026-11-campaign-cohere-transcribe-03-2026) | `xsid-bar` | 62.0031 | 61.2375 | -0.7656 |
+  | `cohere-transcribe-03-2026` (2026-11-campaign-cohere-transcribe-03-2026) | `xsid-de-control` | 7.8128 | 7.2389 | -0.5739 |
+  | `granite-speech-4.1-2b-plus` (2026-11-campaign-granite-speech-4.1-2b-plus) | `avemio-german-mixed-test` | 3.9364 | 3.9226 | -0.0138 |
+  | `granite-speech-4.1-2b-plus` (2026-11-campaign-granite-speech-4.1-2b-plus) | `fhnw-all-dialects` | 69.1870 | 69.1015 | -0.0855 |
+  | `granite-speech-4.1-2b-plus` (2026-11-campaign-granite-speech-4.1-2b-plus) | `fleurs` | 7.2254 | 6.6941 | -0.5313 |
+  | `granite-speech-4.1-2b-plus` (2026-11-campaign-granite-speech-4.1-2b-plus) | `mls-de` | 5.7088 | 5.6816 | -0.0272 |
+  | `granite-speech-4.1-2b-plus` (2026-11-campaign-granite-speech-4.1-2b-plus) | `spc-test` | 246.8599 | 246.7589 | -0.1010 |
+  | `granite-speech-4.1-2b-plus` (2026-11-campaign-granite-speech-4.1-2b-plus) | `voxpopuli-de` | 12.0442 | 12.0227 | -0.0215 |
+  | `granite-speech-4.1-2b-plus` (2026-11-campaign-granite-speech-4.1-2b-plus) | `xsid-bar` | 67.9057 | 66.9769 | -0.9288 |
+  | `granite-speech-4.1-2b-plus` (2026-11-campaign-granite-speech-4.1-2b-plus) | `xsid-de-control` | 13.1303 | 12.1337 | -0.9966 |
+  | `granite-speech-5.0-2b` (2026-11-campaign-granite-speech-5.0-2b) | `avemio-german-mixed-test` | 3.1749 | 3.1572 | -0.0177 |
+  | `granite-speech-5.0-2b` (2026-11-campaign-granite-speech-5.0-2b) | `fhnw-all-dialects` | 57.6036 | 57.5075 | -0.0961 |
+  | `granite-speech-5.0-2b` (2026-11-campaign-granite-speech-5.0-2b) | `fleurs` | 5.6102 | 5.1329 | -0.4773 |
+  | `granite-speech-5.0-2b` (2026-11-campaign-granite-speech-5.0-2b) | `mls-de` | 4.1806 | 4.1543 | -0.0263 |
+  | `granite-speech-5.0-2b` (2026-11-campaign-granite-speech-5.0-2b) | `spc-test` | 67.8848 | 67.8197 | -0.0651 |
+  | `granite-speech-5.0-2b` (2026-11-campaign-granite-speech-5.0-2b) | `voxpopuli-de` | 9.2712 | 9.2471 | -0.0241 |
+  | `granite-speech-5.0-2b` (2026-11-campaign-granite-speech-5.0-2b) | `xsid-bar` | 64.7909 | 63.8918 | -0.8991 |
+  | `granite-speech-5.0-2b` (2026-11-campaign-granite-speech-5.0-2b) | `xsid-de-control` | 9.8606 | 8.8418 | -1.0188 |
+  | `granite-speech-5.0-470m-turboctc` (2026-11-campaign-granite-speech-5.0-470m-turboctc) | `avemio-german-mixed-test` | 3.1954 | 3.1811 | -0.0143 |
+  | `granite-speech-5.0-470m-turboctc` (2026-11-campaign-granite-speech-5.0-470m-turboctc) | `fhnw-all-dialects` | 58.4686 | 58.3761 | -0.0925 |
+  | `granite-speech-5.0-470m-turboctc` (2026-11-campaign-granite-speech-5.0-470m-turboctc) | `fleurs` | 5.1610 | 5.0741 | -0.0869 |
+  | `granite-speech-5.0-470m-turboctc` (2026-11-campaign-granite-speech-5.0-470m-turboctc) | `mls-de` | 3.9927 | 3.9795 | -0.0132 |
+  | `granite-speech-5.0-470m-turboctc` (2026-11-campaign-granite-speech-5.0-470m-turboctc) | `spc-test` | 67.1772 | 67.1405 | -0.0367 |
+  | `granite-speech-5.0-470m-turboctc` (2026-11-campaign-granite-speech-5.0-470m-turboctc) | `voxpopuli-de` | 8.4172 | 8.4053 | -0.0119 |
+  | `granite-speech-5.0-470m-turboctc` (2026-11-campaign-granite-speech-5.0-470m-turboctc) | `xsid-bar` | 64.6360 | 63.9090 | -0.7270 |
+  | `granite-speech-5.0-470m-turboctc` (2026-11-campaign-granite-speech-5.0-470m-turboctc) | `xsid-de-control` | 9.1895 | 8.3764 | -0.8131 |
+  | `moonshine-streaming-small-de` (2026-11-campaign-moonshine-streaming-small-de) | `avemio-german-mixed-test` | 4.5810 | 4.5712 | -0.0098 |
+  | `moonshine-streaming-small-de` (2026-11-campaign-moonshine-streaming-small-de) | `fhnw-all-dialects` | 32.1800 | 32.1408 | -0.0392 |
+  | `moonshine-streaming-small-de` (2026-11-campaign-moonshine-streaming-small-de) | `fleurs` | 6.9740 | 6.7690 | -0.2050 |
+  | `moonshine-streaming-small-de` (2026-11-campaign-moonshine-streaming-small-de) | `mls-de` | 6.4088 | 6.3898 | -0.0190 |
+  | `moonshine-streaming-small-de` (2026-11-campaign-moonshine-streaming-small-de) | `spc-test` | 34.5406 | 34.4509 | -0.0897 |
+  | `moonshine-streaming-small-de` (2026-11-campaign-moonshine-streaming-small-de) | `voxpopuli-de` | 11.3301 | 11.2938 | -0.0363 |
+  | `moonshine-streaming-small-de` (2026-11-campaign-moonshine-streaming-small-de) | `xsid-bar` | 64.1714 | 63.4264 | -0.7450 |
+  | `moonshine-streaming-small-de` (2026-11-campaign-moonshine-streaming-small-de) | `xsid-de-control` | 12.2354 | 11.7546 | -0.4808 |
+  | `moss-transcribe-diarize` (2026-11-campaign-moss-transcribe-diarize) | `avemio-german-mixed-test` | 6.8035 | 6.7652 | -0.0383 |
+  | `moss-transcribe-diarize` (2026-11-campaign-moss-transcribe-diarize) | `fhnw-all-dialects` | 50.2171 | 50.1068 | -0.1103 |
+  | `moss-transcribe-diarize` (2026-11-campaign-moss-transcribe-diarize) | `fleurs` | 7.3484 | 7.2448 | -0.1036 |
+  | `moss-transcribe-diarize` (2026-11-campaign-moss-transcribe-diarize) | `mls-de` | 7.7104 | 7.6364 | -0.0740 |
+  | `moss-transcribe-diarize` (2026-11-campaign-moss-transcribe-diarize) | `spc-test` | 52.3733 | 52.2838 | -0.0895 |
+  | `moss-transcribe-diarize` (2026-11-campaign-moss-transcribe-diarize) | `voxpopuli-de` | 14.3264 | 14.3295 | +0.0031 |
+  | `moss-transcribe-diarize` (2026-11-campaign-moss-transcribe-diarize) | `xsid-bar` | 68.2155 | 67.8731 | -0.3424 |
+  | `moss-transcribe-diarize` (2026-11-campaign-moss-transcribe-diarize) | `xsid-de-control` | 13.7498 | 13.2713 | -0.4785 |
+  | `nemotron-3.5-transcribe-30b-a4b-bf16-control` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-bf16-control) | `fleurs` | 4.2946 | 3.5770 | -0.7176 |
+  | `nemotron-3.5-transcribe-30b-a4b-w8a16` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16) | `avemio-german-mixed-test` | 2.7174 | 2.6941 | -0.0233 |
+  | `nemotron-3.5-transcribe-30b-a4b-w8a16` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16) | `fhnw-all-dialects` | 47.4975 | 47.3729 | -0.1246 |
+  | `nemotron-3.5-transcribe-30b-a4b-w8a16` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16) | `fleurs` | 4.3695 | 3.6358 | -0.7337 |
+  | `nemotron-3.5-transcribe-30b-a4b-w8a16` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16) | `mls-de` | 3.7686 | 3.7472 | -0.0214 |
+  | `nemotron-3.5-transcribe-30b-a4b-w8a16` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16) | `spc-test` | 48.6329 | 48.2644 | -0.3685 |
+  | `nemotron-3.5-transcribe-30b-a4b-w8a16` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16) | `voxpopuli-de` | 10.4638 | 10.2287 | -0.2351 |
+  | `nemotron-3.5-transcribe-30b-a4b-w8a16` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16) | `xsid-bar` | 61.1255 | 60.2034 | -0.9221 |
+  | `nemotron-3.5-transcribe-30b-a4b-w8a16` (2026-11-campaign-nemotron-3.5-transcribe-30b-a4b-w8a16) | `xsid-de-control` | 9.9122 | 8.7728 | -1.1394 |
+  | `nvidia-canary-1b-v2` (2026-11-campaign-nvidia-canary-1b-v2) | `avemio-german-mixed-test` | 3.4539 | 3.4271 | -0.0268 |
+  | `nvidia-canary-1b-v2` (2026-11-campaign-nvidia-canary-1b-v2) | `fhnw-all-dialects` | 52.1074 | 52.0611 | -0.0463 |
+  | `nvidia-canary-1b-v2` (2026-11-campaign-nvidia-canary-1b-v2) | `fleurs` | 4.3427 | 4.1758 | -0.1669 |
+  | `nvidia-canary-1b-v2` (2026-11-campaign-nvidia-canary-1b-v2) | `mls-de` | 4.5228 | 4.4596 | -0.0632 |
+  | `nvidia-canary-1b-v2` (2026-11-campaign-nvidia-canary-1b-v2) | `spc-test` | 54.8539 | 54.6444 | -0.2095 |
+  | `nvidia-canary-1b-v2` (2026-11-campaign-nvidia-canary-1b-v2) | `voxpopuli-de` | 9.5043 | 8.7808 | -0.7235 |
+  | `nvidia-canary-1b-v2` (2026-11-campaign-nvidia-canary-1b-v2) | `xsid-bar` | 64.7221 | 64.4261 | -0.2960 |
+  | `nvidia-canary-1b-v2` (2026-11-campaign-nvidia-canary-1b-v2) | `xsid-de-control` | 10.7038 | 10.4274 | -0.2764 |
+  | `nvidia-nemotron-3.5-asr-streaming-0.6b` (2026-11-campaign-nvidia-nemotron-3.5-asr-streaming-0.6b) | `avemio-german-mixed-test` | 6.1758 | 6.1098 | -0.0660 |
+  | `nvidia-nemotron-3.5-asr-streaming-0.6b` (2026-11-campaign-nvidia-nemotron-3.5-asr-streaming-0.6b) | `fhnw-all-dialects` | 76.4025 | 76.3100 | -0.0925 |
+  | `nvidia-nemotron-3.5-asr-streaming-0.6b` (2026-11-campaign-nvidia-nemotron-3.5-asr-streaming-0.6b) | `fleurs` | 11.4879 | 10.5010 | -0.9869 |
+  | `nvidia-nemotron-3.5-asr-streaming-0.6b` (2026-11-campaign-nvidia-nemotron-3.5-asr-streaming-0.6b) | `mls-de` | 9.7794 | 9.6602 | -0.1192 |
+  | `nvidia-nemotron-3.5-asr-streaming-0.6b` (2026-11-campaign-nvidia-nemotron-3.5-asr-streaming-0.6b) | `spc-test` | 74.3533 | 74.2447 | -0.1086 |
+  | `nvidia-nemotron-3.5-asr-streaming-0.6b` (2026-11-campaign-nvidia-nemotron-3.5-asr-streaming-0.6b) | `voxpopuli-de` | 17.9926 | 17.5690 | -0.4236 |
+  | `nvidia-nemotron-3.5-asr-streaming-0.6b` (2026-11-campaign-nvidia-nemotron-3.5-asr-streaming-0.6b) | `xsid-bar` | 70.7107 | 69.8725 | -0.8382 |
+  | `nvidia-nemotron-3.5-asr-streaming-0.6b` (2026-11-campaign-nvidia-nemotron-3.5-asr-streaming-0.6b) | `xsid-de-control` | 14.8511 | 13.3230 | -1.5281 |
+  | `nvidia-nemotron-labs-unified-asr-0.6b` (2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b) | `avemio-german-mixed-test` | 3.4975 | 3.4895 | -0.0080 |
+  | `nvidia-nemotron-labs-unified-asr-0.6b` (2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b) | `fhnw-all-dialects` | 36.3876 | 36.3449 | -0.0427 |
+  | `nvidia-nemotron-labs-unified-asr-0.6b` (2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b) | `fleurs` | 5.0059 | 4.7158 | -0.2901 |
+  | `nvidia-nemotron-labs-unified-asr-0.6b` (2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b) | `mls-de` | 5.8918 | 5.8638 | -0.0280 |
+  | `nvidia-nemotron-labs-unified-asr-0.6b` (2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b) | `spc-test` | 39.9579 | 39.7918 | -0.1661 |
+  | `nvidia-nemotron-labs-unified-asr-0.6b` (2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b) | `voxpopuli-de` | 9.9804 | 9.0655 | -0.9149 |
+  | `nvidia-nemotron-labs-unified-asr-0.6b` (2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b) | `xsid-bar` | 63.8100 | 63.3919 | -0.4181 |
+  | `nvidia-nemotron-labs-unified-asr-0.6b` (2026-11-campaign-nvidia-nemotron-labs-unified-asr-0.6b) | `xsid-de-control` | 10.2908 | 10.0138 | -0.2770 |
+  | `nvidia-parakeet-tdt-0.6b-v3` (2026-11-campaign-nvidia-parakeet-tdt-0.6b-v3) | `avemio-german-mixed-test` | 3.4601 | 3.4469 | -0.0132 |
+  | `nvidia-parakeet-tdt-0.6b-v3` (2026-11-campaign-nvidia-parakeet-tdt-0.6b-v3) | `fhnw-all-dialects` | 36.2132 | 36.1740 | -0.0392 |
+  | `nvidia-parakeet-tdt-0.6b-v3` (2026-11-campaign-nvidia-parakeet-tdt-0.6b-v3) | `fleurs` | 5.0059 | 4.9243 | -0.0816 |
+  | `nvidia-parakeet-tdt-0.6b-v3` (2026-11-campaign-nvidia-parakeet-tdt-0.6b-v3) | `mls-de` | 6.3423 | 6.2946 | -0.0477 |
+  | `nvidia-parakeet-tdt-0.6b-v3` (2026-11-campaign-nvidia-parakeet-tdt-0.6b-v3) | `spc-test` | 37.0028 | 36.6887 | -0.3141 |
+  | `nvidia-parakeet-tdt-0.6b-v3` (2026-11-campaign-nvidia-parakeet-tdt-0.6b-v3) | `voxpopuli-de` | 9.6687 | 8.7734 | -0.8953 |
+  | `nvidia-parakeet-tdt-0.6b-v3` (2026-11-campaign-nvidia-parakeet-tdt-0.6b-v3) | `xsid-bar` | 63.7068 | 63.1506 | -0.5562 |
+  | `nvidia-parakeet-tdt-0.6b-v3` (2026-11-campaign-nvidia-parakeet-tdt-0.6b-v3) | `xsid-de-control` | 9.5853 | 9.0486 | -0.5367 |
+  | `openai-whisper-large-v3-turbo` (2026-11-campaign-openai-whisper-large-v3-turbo) | `avemio-german-mixed-test` | 3.6841 | 3.6715 | -0.0126 |
+  | `openai-whisper-large-v3-turbo` (2026-11-campaign-openai-whisper-large-v3-turbo) | `fhnw-all-dialects` | 26.6054 | 26.5592 | -0.0462 |
+  | `openai-whisper-large-v3-turbo` (2026-11-campaign-openai-whisper-large-v3-turbo) | `fleurs` | 4.6262 | 4.4431 | -0.1831 |
+  | `openai-whisper-large-v3-turbo` (2026-11-campaign-openai-whisper-large-v3-turbo) | `mls-de` | 5.4831 | 5.4501 | -0.0330 |
+  | `openai-whisper-large-v3-turbo` (2026-11-campaign-openai-whisper-large-v3-turbo) | `spc-test` | 30.0231 | 29.9425 | -0.0806 |
+  | `openai-whisper-large-v3-turbo` (2026-11-campaign-openai-whisper-large-v3-turbo) | `voxpopuli-de` | 20.2945 | 20.3200 | +0.0255 |
+  | `openai-whisper-large-v3-turbo` (2026-11-campaign-openai-whisper-large-v3-turbo) | `xsid-bar` | 61.3147 | 60.5136 | -0.8011 |
+  | `openai-whisper-large-v3-turbo` (2026-11-campaign-openai-whisper-large-v3-turbo) | `xsid-de-control` | 8.3634 | 7.8249 | -0.5385 |
+  | `openai-whisper-large-v3` (2026-11-campaign-openai-whisper-large-v3) | `avemio-german-mixed-test` | 3.3286 | 3.3154 | -0.0132 |
+  | `openai-whisper-large-v3` (2026-11-campaign-openai-whisper-large-v3) | `fhnw-all-dialects` | 23.7612 | 23.7078 | -0.0534 |
+  | `openai-whisper-large-v3` (2026-11-campaign-openai-whisper-large-v3) | `fleurs` | 3.9683 | 3.7855 | -0.1828 |
+  | `openai-whisper-large-v3` (2026-11-campaign-openai-whisper-large-v3) | `mls-de` | 4.4687 | 4.4440 | -0.0247 |
+  | `openai-whisper-large-v3` (2026-11-campaign-openai-whisper-large-v3) | `spc-test` | 29.3319 | 29.2348 | -0.0971 |
+  | `openai-whisper-large-v3` (2026-11-campaign-openai-whisper-large-v3) | `voxpopuli-de` | 17.3914 | 17.4144 | +0.0230 |
+  | `openai-whisper-large-v3` (2026-11-campaign-openai-whisper-large-v3) | `xsid-bar` | 60.0241 | 59.3416 | -0.6825 |
+  | `openai-whisper-large-v3` (2026-11-campaign-openai-whisper-large-v3) | `xsid-de-control` | 7.6235 | 7.0838 | -0.5397 |
+  | `phi-4-multimodal` (2026-11-campaign-phi-4-multimodal) | `avemio-german-mixed-test` | 4.9654 | 4.9113 | -0.0541 |
+  | `phi-4-multimodal` (2026-11-campaign-phi-4-multimodal) | `fhnw-all-dialects` | 62.7260 | 62.6548 | -0.0712 |
+  | `phi-4-multimodal` (2026-11-campaign-phi-4-multimodal) | `fleurs` | 5.8616 | 5.7477 | -0.1139 |
+  | `phi-4-multimodal` (2026-11-campaign-phi-4-multimodal) | `mls-de` | 8.9267 | 8.8412 | -0.0855 |
+  | `phi-4-multimodal` (2026-11-campaign-phi-4-multimodal) | `spc-test` | 75.2367 | 76.2432 | +1.0065 |
+  | `phi-4-multimodal` (2026-11-campaign-phi-4-multimodal) | `voxpopuli-de` | 12.7141 | 12.6926 | -0.0215 |
+  | `phi-4-multimodal` (2026-11-campaign-phi-4-multimodal) | `xsid-bar` | 60.4027 | 59.8242 | -0.5785 |
+  | `phi-4-multimodal` (2026-11-campaign-phi-4-multimodal) | `xsid-de-control` | 9.8434 | 8.6867 | -1.1567 |
+  | `primeline-parakeet` (2026-11-campaign-primeline-parakeet) | `avemio-german-mixed-test` | 3.0071 | 2.9991 | -0.0080 |
+  | `primeline-parakeet` (2026-11-campaign-primeline-parakeet) | `fhnw-all-dialects` | 31.0302 | 30.9875 | -0.0427 |
+  | `primeline-parakeet` (2026-11-campaign-primeline-parakeet) | `fleurs` | 4.8240 | 4.5822 | -0.2418 |
+  | `primeline-parakeet` (2026-11-campaign-primeline-parakeet) | `mls-de` | 5.2902 | 5.2483 | -0.0419 |
+  | `primeline-parakeet` (2026-11-campaign-primeline-parakeet) | `spc-test` | 35.7737 | 35.6925 | -0.0812 |
+  | `primeline-parakeet` (2026-11-campaign-primeline-parakeet) | `voxpopuli-de` | 9.9190 | 9.9465 | +0.0275 |
+  | `primeline-parakeet` (2026-11-campaign-primeline-parakeet) | `xsid-bar` | 62.8635 | 62.1855 | -0.6780 |
+  | `primeline-parakeet` (2026-11-campaign-primeline-parakeet) | `xsid-de-control` | 8.4667 | 7.8421 | -0.6246 |
+  | `primeline-whisper-large-v3-german` (2026-11-campaign-primeline-whisper-large-v3-german) | `avemio-german-mixed-test` | 2.8937 | 2.8806 | -0.0131 |
+  | `primeline-whisper-large-v3-german` (2026-11-campaign-primeline-whisper-large-v3-german) | `fhnw-all-dialects` | 29.2147 | 29.1578 | -0.0569 |
+  | `primeline-whisper-large-v3-german` (2026-11-campaign-primeline-whisper-large-v3-german) | `fleurs` | 4.9257 | 4.4485 | -0.4772 |
+  | `primeline-whisper-large-v3-german` (2026-11-campaign-primeline-whisper-large-v3-german) | `mls-de` | 5.4593 | 5.4288 | -0.0305 |
+  | `primeline-whisper-large-v3-german` (2026-11-campaign-primeline-whisper-large-v3-german) | `spc-test` | 31.9127 | 31.9042 | -0.0085 |
+  | `primeline-whisper-large-v3-german` (2026-11-campaign-primeline-whisper-large-v3-german) | `voxpopuli-de` | 9.2834 | 9.2667 | -0.0167 |
+  | `primeline-whisper-large-v3-german` (2026-11-campaign-primeline-whisper-large-v3-german) | `xsid-bar` | 62.6398 | 61.8925 | -0.7473 |
+  | `primeline-whisper-large-v3-german` (2026-11-campaign-primeline-whisper-large-v3-german) | `xsid-de-control` | 9.1206 | 8.2213 | -0.8993 |
+  | `primeline-whisper-large-v3-turbo-german` (2026-11-campaign-primeline-whisper-large-v3-turbo-german) | `avemio-german-mixed-test` | 2.6811 | 2.6685 | -0.0126 |
+  | `primeline-whisper-large-v3-turbo-german` (2026-11-campaign-primeline-whisper-large-v3-turbo-german) | `fhnw-all-dialects` | 31.3719 | 31.3150 | -0.0569 |
+  | `primeline-whisper-large-v3-turbo-german` (2026-11-campaign-primeline-whisper-large-v3-turbo-german) | `fleurs` | 4.5299 | 4.2613 | -0.2686 |
+  | `primeline-whisper-large-v3-turbo-german` (2026-11-campaign-primeline-whisper-large-v3-turbo-german) | `mls-de` | 4.6369 | 4.6032 | -0.0337 |
+  | `primeline-whisper-large-v3-turbo-german` (2026-11-campaign-primeline-whisper-large-v3-turbo-german) | `spc-test` | 33.4813 | 33.4036 | -0.0777 |
+  | `primeline-whisper-large-v3-turbo-german` (2026-11-campaign-primeline-whisper-large-v3-turbo-german) | `voxpopuli-de` | 12.2331 | 12.2509 | +0.0178 |
+  | `primeline-whisper-large-v3-turbo-german` (2026-11-campaign-primeline-whisper-large-v3-turbo-german) | `xsid-bar` | 63.1905 | 62.5474 | -0.6431 |
+  | `primeline-whisper-large-v3-turbo-german` (2026-11-campaign-primeline-whisper-large-v3-turbo-german) | `xsid-de-control` | 9.0174 | 8.5315 | -0.4859 |
+  | `qwen3-asr-1.7b` (2026-11-campaign-qwen3-asr-1.7b) | `avemio-german-mixed-test` | 4.0928 | 4.0745 | -0.0183 |
+  | `qwen3-asr-1.7b` (2026-11-campaign-qwen3-asr-1.7b) | `fhnw-all-dialects` | 35.8857 | 35.7931 | -0.0926 |
+  | `qwen3-asr-1.7b` (2026-11-campaign-qwen3-asr-1.7b) | `fleurs` | 4.3160 | 4.2400 | -0.0760 |
+  | `qwen3-asr-1.7b` (2026-11-campaign-qwen3-asr-1.7b) | `mls-de` | 5.7826 | 5.7366 | -0.0460 |
+  | `qwen3-asr-1.7b` (2026-11-campaign-qwen3-asr-1.7b) | `spc-test` | 42.6880 | 42.5573 | -0.1307 |
+  | `qwen3-asr-1.7b` (2026-11-campaign-qwen3-asr-1.7b) | `voxpopuli-de` | 15.3178 | 15.3063 | -0.0115 |
+  | `qwen3-asr-1.7b` (2026-11-campaign-qwen3-asr-1.7b) | `xsid-bar` | 58.2344 | 57.6181 | -0.6163 |
+  | `qwen3-asr-1.7b` (2026-11-campaign-qwen3-asr-1.7b) | `xsid-de-control` | 8.7248 | 7.9111 | -0.8137 |
+  | `vibevoice-asr` (2026-11-campaign-vibevoice-asr) | `avemio-german-mixed-test` | 8.4164 | 8.3985 | -0.0179 |
+  | `vibevoice-asr` (2026-11-campaign-vibevoice-asr) | `fhnw-all-dialects` | 66.3783 | 66.2573 | -0.1210 |
+  | `vibevoice-asr` (2026-11-campaign-vibevoice-asr) | `fleurs` | 8.8619 | 8.5601 | -0.3018 |
+  | `vibevoice-asr` (2026-11-campaign-vibevoice-asr) | `mls-de` | 8.5024 | 8.4423 | -0.0601 |
+  | `vibevoice-asr` (2026-11-campaign-vibevoice-asr) | `spc-test` | 65.6823 | 65.5839 | -0.0984 |
+  | `vibevoice-asr` (2026-11-campaign-vibevoice-asr) | `voxpopuli-de` | 15.7571 | 15.7382 | -0.0189 |
+  | `vibevoice-asr` (2026-11-campaign-vibevoice-asr) | `xsid-bar` | 64.7737 | 64.0124 | -0.7613 |
+  | `vibevoice-asr` (2026-11-campaign-vibevoice-asr) | `xsid-de-control` | 12.1150 | 11.6512 | -0.4638 |
+  | `voxtral-mini-3b-2507` (2026-11-campaign-voxtral-mini-3b-2507) | `avemio-german-mixed-test` | 4.6604 | 4.6352 | -0.0252 |
+  | `voxtral-mini-3b-2507` (2026-11-campaign-voxtral-mini-3b-2507) | `fhnw-all-dialects` | 26.7087 | 26.6660 | -0.0427 |
+  | `voxtral-mini-3b-2507` (2026-11-campaign-voxtral-mini-3b-2507) | `fleurs` | 4.3267 | 4.1491 | -0.1776 |
+  | `voxtral-mini-3b-2507` (2026-11-campaign-voxtral-mini-3b-2507) | `mls-de` | 6.5738 | 6.4932 | -0.0806 |
+  | `voxtral-mini-3b-2507` (2026-11-campaign-voxtral-mini-3b-2507) | `spc-test` | 33.4853 | 33.3974 | -0.0879 |
+  | `voxtral-mini-3b-2507` (2026-11-campaign-voxtral-mini-3b-2507) | `voxpopuli-de` | 11.0699 | 11.0901 | +0.0202 |
+  | `voxtral-mini-3b-2507` (2026-11-campaign-voxtral-mini-3b-2507) | `xsid-bar` | 59.7660 | 59.4623 | -0.3037 |
+  | `voxtral-mini-3b-2507` (2026-11-campaign-voxtral-mini-3b-2507) | `xsid-de-control` | 9.6885 | 9.3244 | -0.3641 |
+  | `voxtral-mini-4b-realtime-2602` (2026-11-campaign-voxtral-mini-4b-realtime-2602) | `avemio-german-mixed-test` | 4.4597 | 4.4266 | -0.0331 |
+  | `voxtral-mini-4b-realtime-2602` (2026-11-campaign-voxtral-mini-4b-realtime-2602) | `fhnw-all-dialects` | 52.8905 | 52.8407 | -0.0498 |
+  | `voxtral-mini-4b-realtime-2602` (2026-11-campaign-voxtral-mini-4b-realtime-2602) | `fleurs` | 5.7439 | 5.5232 | -0.2207 |
+  | `voxtral-mini-4b-realtime-2602` (2026-11-campaign-voxtral-mini-4b-realtime-2602) | `mls-de` | 6.8979 | 6.8067 | -0.0912 |
+  | `voxtral-mini-4b-realtime-2602` (2026-11-campaign-voxtral-mini-4b-realtime-2602) | `spc-test` | 55.9725 | 55.8901 | -0.0824 |
+  | `voxtral-mini-4b-realtime-2602` (2026-11-campaign-voxtral-mini-4b-realtime-2602) | `voxpopuli-de` | 13.1779 | 13.2105 | +0.0326 |
+  | `voxtral-mini-4b-realtime-2602` (2026-11-campaign-voxtral-mini-4b-realtime-2602) | `xsid-bar` | 62.9324 | 62.4267 | -0.5057 |
+  | `voxtral-mini-4b-realtime-2602` (2026-11-campaign-voxtral-mini-4b-realtime-2602) | `xsid-de-control` | 11.1168 | 10.5136 | -0.6032 |
+  | `voxtral-small-24b-2507-bf16-control` (2026-11-campaign-voxtral-small-24b-2507-bf16-control) | `fleurs` | 2.6580 | 2.5023 | -0.1557 |
+  | `voxtral-small-24b-2507-fp8` (2026-11-campaign-voxtral-small-24b-2507-fp8) | `avemio-german-mixed-test` | 3.1097 | 3.0937 | -0.0160 |
+  | `voxtral-small-24b-2507-fp8` (2026-11-campaign-voxtral-small-24b-2507-fp8) | `fhnw-all-dialects` | 24.6939 | 24.6618 | -0.0321 |
+  | `voxtral-small-24b-2507-fp8` (2026-11-campaign-voxtral-small-24b-2507-fp8) | `fleurs` | 2.6687 | 2.5130 | -0.1557 |
+  | `voxtral-small-24b-2507-fp8` (2026-11-campaign-voxtral-small-24b-2507-fp8) | `mls-de` | 4.3981 | 4.3414 | -0.0567 |
+  | `voxtral-small-24b-2507-fp8` (2026-11-campaign-voxtral-small-24b-2507-fp8) | `spc-test` | 30.8227 | 30.7505 | -0.0722 |
+  | `voxtral-small-24b-2507-fp8` (2026-11-campaign-voxtral-small-24b-2507-fp8) | `voxpopuli-de` | 10.4245 | 10.4422 | +0.0177 |
+  | `voxtral-small-24b-2507-fp8` (2026-11-campaign-voxtral-small-24b-2507-fp8) | `xsid-bar` | 58.4065 | 57.8938 | -0.5127 |
+  | `voxtral-small-24b-2507-fp8` (2026-11-campaign-voxtral-small-24b-2507-fp8) | `xsid-de-control` | 7.3481 | 6.9976 | -0.3505 |
+  | `cohere-transcribe-2.0` (2026-12-campaign-cohere-transcribe-2.0) | `avemio-german-mixed-test` | 2.3166 | 2.3074 | -0.0092 |
+  | `cohere-transcribe-2.0` (2026-12-campaign-cohere-transcribe-2.0) | `fhnw-all-dialects` | 24.4411 | 24.4126 | -0.0285 |
+  | `cohere-transcribe-2.0` (2026-12-campaign-cohere-transcribe-2.0) | `fleurs` | 2.5511 | 2.4488 | -0.1023 |
+  | `cohere-transcribe-2.0` (2026-12-campaign-cohere-transcribe-2.0) | `mls-de` | 2.6287 | 2.6081 | -0.0206 |
+  | `cohere-transcribe-2.0` (2026-12-campaign-cohere-transcribe-2.0) | `spc-test` | 27.1826 | 27.0706 | -0.1120 |
+  | `cohere-transcribe-2.0` (2026-12-campaign-cohere-transcribe-2.0) | `voxpopuli-de` | 8.6920 | 8.7244 | +0.0324 |
+  | `cohere-transcribe-2.0` (2026-12-campaign-cohere-transcribe-2.0) | `xsid-bar` | 58.3376 | 57.6870 | -0.6506 |
+  | `cohere-transcribe-2.0` (2026-12-campaign-cohere-transcribe-2.0) | `xsid-de-control` | 5.6273 | 5.3085 | -0.3188 |
+
+  </details>
+
+  <details><summary>Streaming curves, WER stream / offline, before → after</summary>
+
+  | run | model | N | stream before | stream after | offline before | offline after |
+  |---|---|--:|--:|--:|--:|--:|
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-3.5-asr-streaming-0.6b` | 1 | 2.933 | 2.933 | 5.279 | 5.279 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-3.5-asr-streaming-0.6b` | 2 | 4.608 | 4.147 | 7.527 | 7.066 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-3.5-asr-streaming-0.6b` | 4 | 5.517 | 5.051 | 6.838 | 6.605 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-3.5-asr-streaming-0.6b` | 8 | 5.712 | 5.36 | 6.886 | 6.651 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-3.5-asr-streaming-0.6b` | 16 | 6.395 | 5.684 | 7.352 | 7.043 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-3.5-asr-streaming-0.6b` | 32 | 6.772 | 6.163 | 7.949 | 7.587 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-3.5-asr-streaming-0.6b` | 64 | 6.977 | 6.429 | 8.149 | 7.778 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-3.5-asr-streaming-0.6b` | 128 | 7.017 | 6.536 | 8.103 | 7.763 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-labs-unified-asr-0.6b` | 1 | 4.692 | 4.692 | 2.933 | 2.933 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-labs-unified-asr-0.6b` | 2 | 5.684 | 5.223 | 9.063 | 9.063 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-labs-unified-asr-0.6b` | 4 | 4.662 | 4.429 | 5.828 | 5.828 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-labs-unified-asr-0.6b` | 8 | 4.93 | 4.812 | 4.538 | 4.538 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-labs-unified-asr-0.6b` | 16 | 4.793 | 4.657 | 3.969 | 3.948 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-labs-unified-asr-0.6b` | 32 | 5.426 | 5.23 | 3.693 | 3.643 |
+  | 2026-11-09-streaming-capacity | `nvidia-nemotron-labs-unified-asr-0.6b` | 64 | 5.465 | 5.353 | 4.12 | 4.045 |
+  | 2026-11-09-streaming-capacity | `voxtral-mini-4b-realtime-2602` | 1 | 3.226 | 3.226 | 2.346 | 2.346 |
+  | 2026-11-09-streaming-capacity | `voxtral-mini-4b-realtime-2602` | 2 | 4.46 | 4.46 | 3.087 | 3.087 |
+  | 2026-11-09-streaming-capacity | `voxtral-mini-4b-realtime-2602` | 4 | 5.171 | 5.171 | 4.837 | 4.837 |
+  | 2026-11-09-streaming-capacity | `voxtral-mini-4b-realtime-2602` | 8 | 5.168 | 5.084 | 5.042 | 4.958 |
+  | 2026-11-09-streaming-capacity | `voxtral-mini-4b-realtime-2602` | 16 | 4.496 | 4.41 | 4.475 | 4.389 |
+  | 2026-11-09-streaming-capacity | `voxtral-mini-4b-realtime-2602` | 32 | 4.913 | 4.804 | 4.784 | 4.675 |
+  | 2026-11-09-streaming-capacity | `voxtral-mini-4b-realtime-2602` | 64 | 5.448 | 5.208 | 5.448 | 5.208 |
+  | 2026-11-10-streaming-capacity-moonshine | `moonshine-streaming-small-de` | 1 | 4.106 | 4.106 | 3.519 | 3.519 |
+  | 2026-11-10-streaming-capacity-moonshine | `moonshine-streaming-small-de` | 2 | 5.991 | 5.991 | 4.147 | 4.147 |
+  | 2026-11-10-streaming-capacity-moonshine | `moonshine-streaming-small-de` | 4 | 6.766 | 6.766 | 5.363 | 5.363 |
+  | 2026-11-10-streaming-capacity-moonshine | `moonshine-streaming-small-de` | 8 | 6.684 | 6.684 | 5.024 | 4.98 |
+
+  </details>
 - **A failed live pipeline step reaches its sessions as an error** (#124). When
   a step of the NeMo stream server failed — every step of the #119 preflight ran
   out of CUDA memory — each utterance it carried ended with an ordinary

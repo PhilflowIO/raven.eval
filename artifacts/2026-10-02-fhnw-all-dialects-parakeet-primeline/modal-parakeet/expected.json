@@ -5,7 +5,7 @@
     "n_samples": 2875,
     "n_dropped": 0,
     "dropped_by_reason": {},
-    "wer_strict_de_pct": 31.0195,
+    "wer_strict_de_pct": 30.9768,
     "bleu": 48.7343,
     "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
     "wer_ci_lo": 30.2361,
