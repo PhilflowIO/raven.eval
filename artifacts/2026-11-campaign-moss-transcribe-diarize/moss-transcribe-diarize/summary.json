@@ -664,6 +664,25 @@
       "why": "these subsets finished before per-subset manifests were recorded; the operator states they ran under this summary's run_manifest",
       "tool": "raven_asr.resummarize",
       "at": "2026-11-09T17:15:38.168Z"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe moss-transcribe-diarize sha256 e2307b681085; serving/ at raven.eval f25c72ed3185 (the run's own commit) hashes to exactly that, and its chunking reads \"engine: vLLM's transcription endpoint; max_model_len 8192 instead of the declared 131072, whose KV cache does not fit a 0.4 budget\", which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "split_above",
+    "where": "engine",
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": 0,
+    "boundary": "quiet_point",
+    "vad": null,
+    "condition_on_previous_text": false,
+    "pieces": "batched",
+    "note": "engine: vLLM's transcription endpoint; max_model_len 8192 instead of the declared 131072, whose KV cache does not fit a 0.4 budget",
+    "source": "serving/recipes.toml [recipes.\"moss-transcribe-diarize\"].chunking"
+  }
 }

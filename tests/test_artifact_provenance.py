@@ -52,6 +52,24 @@ def committed_wer_artifacts() -> list[Path]:
     })
 
 
+def test_every_committed_wer_artifact_names_how_it_split_long_audio():
+    """#158: rows of one model on two setups say how each handled long audio.
+
+    Artifacts measured before runs recorded it carry a backfill: the declaration
+    of the adapter or recipe at the commit that produced them, or ``unknown`` —
+    and a ``post_hoc`` step that names the evidence either way.
+    """
+    from raven_asr.longform import summary_longform_problem
+
+    offenders = []
+    for artifact in committed_wer_artifacts():
+        summary = json.loads((artifact / "summary.json").read_text(encoding="utf-8"))
+        if problem := summary_longform_problem(summary):
+            offenders.append(f"{artifact.relative_to(REPO_ROOT)}: {problem}")
+    assert committed_wer_artifacts(), "a guard that matches nothing guards nothing"
+    assert not offenders, offenders
+
+
 #: Adapters that talk to an endpoint someone else loaded weights into. The client
 #: sees a model name, not which weights answer, so a ``model_revision`` here
 #: would be an assertion nobody checked; it is recorded as null instead. What

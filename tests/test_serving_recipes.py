@@ -52,9 +52,27 @@ def test_one_recipe_per_self_hosted_model_on_its_server_type() -> None:
 
 
 def test_every_recipe_says_how_long_audio_is_handled() -> None:
+    """In the harness's vocabulary, so every run can record it (#158)."""
+    from raven_asr.longform import from_table, longform_problem
+
     for rid, r in RECIPES.items():
-        assert r["chunking"].strip(), rid
+        assert r["chunking"]["note"].strip(), rid
+        block = from_table(r["chunking"], source=rid)
+        assert longform_problem(block) == "", (rid, block)
+        assert block["mode"] in {"whole_clip", "split_above"}, rid
         assert 0 < float(r["gpu_mem"]) < 1, rid
+
+
+def test_a_recipe_whose_chunking_is_only_words_is_refused(tmp_path) -> None:
+    """Prose alone cannot be recorded in a comparable form; the table can."""
+    bad = tmp_path / "recipes.toml"
+    text = (recipe.RECIPES_FILE.read_text(encoding="utf-8"))
+    start = text.index('[recipes."qwen3-asr-1.7b"]')
+    body = text[start:text.index("\n\n", start)]
+    line = next(x for x in body.splitlines() if x.startswith("chunking = "))
+    bad.write_text(body.replace(line, 'chunking = "engine: vLLM splits it"'), encoding="utf-8")
+    with pytest.raises(recipe.RecipeError, match="chunking must be a table"):
+        recipe.load_recipes(bad)
 
 
 def test_engines_are_pinned_exactly() -> None:
@@ -154,7 +172,7 @@ def test_a_recipe_without_a_full_commit_is_refused(
     ckpt = {"nemo": 'checkpoint_file = "m.nemo"\n',
             "transformers": 'model_class = "GraniteSpeech5ForCTC"\n'}.get(engine, "")
     bad.write_text(f'[recipes."x"]\nmodel = "a/b"\nengine = "{engine}"\nweights_gb = 1\n'
-                   f'gpu_mem = 0.5\nchunking = "none"\n{_DECODING[engine]}\n{_PRECISION}\n{pin}{ckpt}')
+                   f'gpu_mem = 0.5\nchunking = {{ mode = "whole_clip", note = "none" }}\n{_DECODING[engine]}\n{_PRECISION}\n{pin}{ckpt}')
     with pytest.raises(recipe.RecipeError, match="revision"):
         recipe.load_recipes(bad)
 
@@ -299,7 +317,7 @@ def test_every_stand_in_class_is_one_the_server_decodes() -> None:
 def test_a_transformers_recipe_without_a_class_is_refused(tmp_path: Path) -> None:
     bad = tmp_path / "r.toml"
     bad.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "transformers"\nweights_gb = 1\n'
-                   f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
+                   f'gpu_mem = 0.5\nchunking = {{ mode = "whole_clip", note = "none" }}\nrevision = "{"a" * 40}"\n'
                    + _DECODING["transformers"] + "\n" + _PRECISION + "\n")
     with pytest.raises(recipe.RecipeError, match="model_class"):
         recipe.load_recipes(bad)
@@ -415,7 +433,7 @@ def test_the_hash_moves_with_the_recipe_and_its_files_only(
 def test_malformed_recipes_are_refused(tmp_path: Path) -> None:
     bad = tmp_path / "r.toml"
     nemo = ('[recipes."x"]\nmodel = "a/b"\nengine = "nemo"\nweights_gb = 1\n'
-            'gpu_mem = 0.5\nchunking = "none"\nrevision = "' + "0" * 40 + '"\n'
+            'gpu_mem = 0.5\nchunking = { mode = "whole_clip", note = "none" }\nrevision = "' + "0" * 40 + '"\n'
             + _DECODING["nemo"] + "\n" + _PRECISION + "\n")
     bad.write_text(nemo + 'checkpoint_file = "m.nemo"\ndtype = "float16"\n')
     with pytest.raises(recipe.RecipeError, match="do not apply"):
@@ -470,7 +488,7 @@ def test_every_recipe_decodes_greedily_and_bounds_its_output() -> None:
 def test_a_malformed_decoding_table_is_refused(tmp_path: Path, decoding: str, match: str) -> None:
     bad = tmp_path / "r.toml"
     bad.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "vllm"\nweights_gb = 1\n'
-                   f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n{decoding}\n'
+                   f'gpu_mem = 0.5\nchunking = {{ mode = "whole_clip", note = "none" }}\nrevision = "{"a" * 40}"\n{decoding}\n'
                    f'{_PRECISION}\n')
     with pytest.raises(recipe.RecipeError, match=match):
         recipe.load_recipes(bad)
@@ -575,7 +593,7 @@ def _with_precision(tmp_path: Path, precision: str, engine: str = "vllm", args: 
     extra = {"nemo": 'checkpoint_file = "m.nemo"\n',
              "transformers": 'model_class = "GraniteSpeech5ForCTC"\n'}.get(engine, "")
     path.write_text(f'[recipes."x"]\nmodel = "a/b"\nengine = "{engine}"\nweights_gb = 1\n'
-                    f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
+                    f'gpu_mem = 0.5\nchunking = {{ mode = "whole_clip", note = "none" }}\nrevision = "{"a" * 40}"\n'
                     f'{_DECODING[engine]}\n{extra}{args}{precision}\n')
     return path
 
@@ -683,7 +701,7 @@ def test_a_control_names_a_quantized_recipe(tmp_path: Path) -> None:
     path = tmp_path / "r.toml"
 
     def two(target: str, quantized: bool = True) -> Path:
-        head = f'engine = "vllm"\nweights_gb = 1\ngpu_mem = 0.5\nchunking = "none"\n{_DECODING["vllm"]}\n'
+        head = f'engine = "vllm"\nweights_gb = 1\ngpu_mem = 0.5\nchunking = {{ mode = "whole_clip", note = "none" }}\n{_DECODING["vllm"]}\n'
         q = _W8A16 if quantized else _PRECISION
         path.write_text(
             f'[recipes."q"]\nmodel = "o/m-fp8"\nrevision = "{"b" * 40}"\n{head}{q}\n'
@@ -909,7 +927,7 @@ def test_an_serving_env_must_name_an_existing_vllm_environment(
 ) -> None:
     bad = tmp_path / "r.toml"
     bad.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "vllm"\nweights_gb = 1\n'
-                   f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
+                   f'gpu_mem = 0.5\nchunking = {{ mode = "whole_clip", note = "none" }}\nrevision = "{"a" * 40}"\n'
                    f'{_DECODING["vllm"]}\n{_PRECISION}\nserving_env = {value}\n')
     with pytest.raises(recipe.RecipeError, match=match):
         recipe.load_recipes(bad)
@@ -918,7 +936,7 @@ def test_an_serving_env_must_name_an_existing_vllm_environment(
 def test_only_vllm_recipes_may_pin_their_own_engine(tmp_path: Path) -> None:
     bad = tmp_path / "r.toml"
     bad.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "nemo"\nweights_gb = 1\n'
-                   f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
+                   f'gpu_mem = 0.5\nchunking = {{ mode = "whole_clip", note = "none" }}\nrevision = "{"a" * 40}"\n'
                    f'{_DECODING["nemo"]}\n{_PRECISION}\ncheckpoint_file = "m.nemo"\n'
                    'serving_env = "vllm-cohere2"\n')
     with pytest.raises(recipe.RecipeError, match="do not apply"):
@@ -929,7 +947,7 @@ def test_only_vllm_recipes_may_pin_their_own_engine(tmp_path: Path) -> None:
 def test_a_transcript_mode_is_one_vllm_accepts(tmp_path: Path, mode: str) -> None:
     ok = tmp_path / "r.toml"
     ok.write_text('[recipes."x"]\nmodel = "a/b"\nengine = "vllm"\nweights_gb = 1\n'
-                  f'gpu_mem = 0.5\nchunking = "none"\nrevision = "{"a" * 40}"\n'
+                  f'gpu_mem = 0.5\nchunking = {{ mode = "whole_clip", note = "none" }}\nrevision = "{"a" * 40}"\n'
                   f'decoding = {{ mode = "greedy", max_tokens = 8, transcript_mode = "{mode}" }}\n'
                   f'{_PRECISION}\n')
     assert recipe.load_recipes(ok)["x"]["decoding"]["transcript_mode"] == mode

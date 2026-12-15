@@ -111,6 +111,7 @@ from raven_eval_core.entities import entity_hit_rate
 
 from raven_asr.analysis import entity_interval, wer_interval
 from raven_asr.config import RUNAWAY_LENGTH_RATIO
+from raven_asr.longform import summary_longform_problem
 from raven_asr.serving import serving_problem
 from raven_asr.throughput import throughput_problem
 from raven_diar.score import DerScore, score_rttm_pairs
@@ -340,6 +341,19 @@ def _summary_format_problem(model_dir: Path) -> str:
     return summary_problem(summary)
 
 
+def _longform_problem(model_dir: Path) -> str:
+    """Why this WER artifact's summary does not say how it split long audio, or ``""``.
+
+    Two rows of one model on two setups must be able to say why they differ
+    (#158). Like the format check, an artifact without a summary is not failed
+    here (the committed fixtures carry none).
+    """
+    path = model_dir / "summary.json"
+    if not path.exists():
+        return ""
+    return summary_longform_problem(json.loads(path.read_text(encoding="utf-8")))
+
+
 def _drop_problem(exp: dict) -> str:
     """Why a committed drop count cannot be trusted, or ``""``.
 
@@ -411,7 +425,7 @@ def verify(artifacts_dir: Path) -> tuple[bool, list[dict]]:
     all_ok = True
     for model_dir in model_dirs:
         rel = model_dir.relative_to(artifacts_dir)
-        format_problem = _summary_format_problem(model_dir)
+        format_problem = _summary_format_problem(model_dir) or _longform_problem(model_dir)
         if format_problem:
             rows.append({"model": str(rel), "subset": "*", "status": "FAIL",
                          "detail": format_problem})

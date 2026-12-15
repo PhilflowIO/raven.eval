@@ -47,5 +47,26 @@
       "flozi_reference_wer": 3.03,
       "drift_pct_vs_flozi": -14.99
     }
+  ],
+  "longform": {
+    "mode": "unknown",
+    "where": null,
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": null,
+    "boundary": null,
+    "vad": null,
+    "condition_on_previous_text": null,
+    "pieces": null,
+    "note": "Not determinable from the code that produced this artifact: the summary records no serving recipe, so the server that answered is not identified, and no server code for it is in this repository at raven.eval 0cac27aa2e76 (the commit that added the artifact; the summary records no commit)",
+    "source": "raven_asr/backfill_longform.py"
+  },
+  "post_hoc": [
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the summary records no serving recipe, so the server that answered is not identified, and no server code for it is in this repository at raven.eval 0cac27aa2e76 (the commit that added the artifact; the summary records no commit)",
+      "at": "2026-12-15T14:59:02.364Z"
+    }
   ]
 }

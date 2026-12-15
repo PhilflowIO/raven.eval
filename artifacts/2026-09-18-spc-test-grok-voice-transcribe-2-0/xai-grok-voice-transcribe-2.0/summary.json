@@ -19,5 +19,26 @@
       "flozi_reference_wer": null,
       "drift_pct_vs_flozi": null
     }
+  ],
+  "longform": {
+    "mode": "provider",
+    "where": "provider",
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": null,
+    "boundary": null,
+    "vad": null,
+    "condition_on_previous_text": null,
+    "pieces": null,
+    "note": "The harness uploads each clip whole in one request; how xAI handles long audio is not disclosed.",
+    "source": "raven_asr/longform.py CLIENT_DECLARATIONS"
+  },
+  "post_hoc": [
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "raven_asr/adapters/xai.py has one version up to raven.eval 96b0091682ff (the commit that added the artifact; the summary records no commit) (blob 6a3b8502a427), unchanged since: the adapter this declaration describes",
+      "at": "2026-12-15T14:59:02.364Z"
+    }
   ]
 }

@@ -145,5 +145,26 @@
       "--out",
       "/mnt/modelle/stt-bench/results/mistralai__Voxtral-Small-24B-2507"
     ]
-  }
+  },
+  "longform": {
+    "mode": "split_above",
+    "where": "engine",
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": 0,
+    "boundary": "quiet_point",
+    "vad": null,
+    "condition_on_previous_text": false,
+    "pieces": "batched",
+    "note": "engine: vLLM's transcription endpoint; 32k-token context (~30 min of audio)",
+    "source": "serving/recipes.toml [recipes.\"voxtral-small-24b-2507-bf16-control\"].chunking"
+  },
+  "post_hoc": [
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe voxtral-small-24b-2507-bf16-control sha256 5bdd2ff43384; serving/ at raven.eval dfb0247ecfea (the run's own commit) hashes to exactly that, and its chunking reads \"engine: vLLM's transcription endpoint; 32k-token context (~30 min of audio)\", which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
+    }
+  ]
 }

@@ -664,6 +664,25 @@
       "why": "these subsets finished before per-subset manifests were recorded; the operator states they ran under this summary's run_manifest",
       "tool": "raven_asr.resummarize",
       "at": "2026-11-09T17:15:38.179Z"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe phi-4-multimodal sha256 4a20920ac3a0; serving/ at raven.eval f25c72ed3185 (the run's own commit) hashes to exactly that, and its chunking reads 'none: the whole clip goes into one chat request, bounded by max_model_len 8192', which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "whole_clip",
+    "where": null,
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": null,
+    "boundary": null,
+    "vad": null,
+    "condition_on_previous_text": null,
+    "pieces": null,
+    "note": "none: the whole clip goes into one chat request, bounded by max_model_len 8192",
+    "source": "serving/recipes.toml [recipes.\"phi-4-multimodal\"].chunking"
+  }
 }

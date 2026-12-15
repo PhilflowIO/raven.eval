@@ -20,6 +20,21 @@
 #                are the smallest budget the model serves with, not a recommendation.
 #   chunking     what happens to audio longer than the model takes in one pass, and
 #                where. The harness sends one utterance per request and never chunks.
+#                A table in the vocabulary of raven_asr/longform.py: mode
+#                (whole_clip | split_above), where (server = our NeMo server,
+#                engine = the engine's own code), above_s, window_s, overlap_s,
+#                boundary (fixed | quiet_point | vad), vad,
+#                condition_on_previous_text, pieces (batched | sequential), and
+#                note, the same in words. A key left out is null: does not apply,
+#                or not stated. Every run records the table as `longform` in
+#                summary.json (#158). vLLM 0.33.0's transcription endpoint cuts a
+#                clip longer than the model's max_audio_clip_s at the quietest
+#                100 ms of the last second before the limit (no overlap), sends
+#                every piece as its own engine request, gathered together, and
+#                joins the texts; no piece sees the text of the one before
+#                (vllm/entrypoints/speech_to_text/base/serving.py,
+#                vllm/multimodal/audio.py split_audio). Where the recipe does not
+#                state the model's limit, above_s is left out.
 #   notes        why a value is what it is, where that is not obvious, and for every
 #                model added since 2026-11 the model card's own German evidence
 #                (quote + URL), so the reason a model is in a German benchmark is
@@ -119,7 +134,7 @@ max_batch = 16
 batch_wait_ms = 20
 batch_max_audio_s = 40
 longform = true
-chunking = "server: local attention [256, 256]; audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps"
+chunking = { mode = "split_above", where = "server", above_s = 900, window_s = 600, overlap_s = 3, boundary = "fixed", condition_on_previous_text = false, pieces = "sequential", note = "server: local attention [256, 256]; audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps" }
 notes = "Auto-detects the language and cannot be forced to German; responses carry x_raven.language_forced = false."
 
 [recipes."nvidia-canary-1b-v2"]
@@ -135,7 +150,7 @@ max_batch = 16
 batch_wait_ms = 20
 batch_max_audio_s = 40
 longform = true
-chunking = "NeMo's AED long-form chunking; it needs a single input, so clips over batch_max_audio_s run unbatched"
+chunking = { mode = "split_above", where = "engine", note = "NeMo's AED long-form chunking; it needs a single input, so clips over batch_max_audio_s run unbatched" }
 notes = "Forced to German with source_lang = target_lang = de, pnc = yes."
 
 [recipes."nvidia-nemotron-3.5-asr-streaming-0.6b"]
@@ -151,7 +166,7 @@ max_batch = 16
 batch_wait_ms = 20
 batch_max_audio_s = 40
 longform = true
-chunking = "server: local attention [256, 256]; audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps"
+chunking = { mode = "split_above", where = "server", above_s = 900, window_s = 600, overlap_s = 3, boundary = "fixed", condition_on_previous_text = false, pieces = "sequential", note = "server: local attention [256, 256]; audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps" }
 notes = "A transducer (library_name nemo), not servable by vLLM. EncDecRNNTBPEModelWithPrompt: forced to German with transcribe(target_lang = \"de-DE\") (prompt 9 of the checkpoint's prompt_dictionary), which the pinned NeMo commit honours offline; responses carry x_raven.language_forced = true. Runs before 2026-11-02 (NeMo 3.0.0) could only auto-detect the language. The trailing locale tag the model emits is stripped."
 
 [recipes."primeline-parakeet"]
@@ -167,7 +182,7 @@ max_batch = 16
 batch_wait_ms = 20
 batch_max_audio_s = 40
 longform = true
-chunking = "server: local attention [256, 256]; audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps"
+chunking = { mode = "split_above", where = "server", above_s = 900, window_s = 600, overlap_s = 3, boundary = "fixed", condition_on_previous_text = false, pieces = "sequential", note = "server: local attention [256, 256]; audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps" }
 notes = "The repo is not from_pretrained-loadable; the named .nemo checkpoint is restored instead."
 
 [recipes."nvidia-nemotron-labs-unified-asr-0.6b"]
@@ -183,7 +198,7 @@ max_batch = 16
 batch_wait_ms = 20
 batch_max_audio_s = 40
 longform = false
-chunking = "none in the model: offline mode, full-context attention as the checkpoint ships it (att_context_size [-1, -1]); audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps"
+chunking = { mode = "split_above", where = "server", above_s = 900, window_s = 600, overlap_s = 3, boundary = "fixed", condition_on_previous_text = false, pieces = "sequential", note = "none in the model: offline mode, full-context attention as the checkpoint ships it (att_context_size [-1, -1]); audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps" }
 notes = "One checkpoint for offline and streaming; this recipe serves the OFFLINE mode the card's WER tables report: longform = false keeps the checkpoint's full-context attention instead of switching it to local attention. EncDecRNNTBPEModelWithPrompt like nemotron-3.5-asr-streaming: forced to German with transcribe(target_lang = \"de-DE\") (prompt 9), as the card's numbers use the explicit de prompt; responses carry x_raven.language_forced = true. That needs the pinned NeMo commit b19b1a79 (nemo/requirements.txt): NeMo 3.0.0, and also 3.1.0+7be3e2bf6 that wrote this checkpoint, ignore target_lang in offline transcribe, so runs before 2026-11-02 auto-detected the language. German: 'Supported Languages: ... German (de)' and FLEURS (German) 'WER (offline)' 3.87 — https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b"
 
 # ── vLLM ────────────────────────────────────────────────────────────────────
@@ -198,7 +213,7 @@ weights_gb = 5
 gpu_mem = 0.4
 max_num_seqs = 16
 trust_remote_code = true
-chunking = "engine: vLLM's transcription endpoint splits audio longer than the model's clip limit"
+chunking = { mode = "split_above", where = "engine", overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint splits audio longer than the model's clip limit" }
 notes = "Gated repo: accept the license and export HF_TOKEN. vLLM defaults the language to en for this model; the harness sends language=de."
 
 [recipes."cohere-transcribe-2.0"]
@@ -212,7 +227,7 @@ weights_gb = 5
 gpu_mem = 0.22
 max_num_seqs = 16
 trust_remote_code = true
-chunking = "engine: vLLM's transcription endpoint splits audio longer than the model's 35 s clip limit (processor_config.json max_audio_clip_s 35) at quiet points"
+chunking = { mode = "split_above", where = "engine", above_s = 35, window_s = 35, overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint splits audio longer than the model's 35 s clip limit (processor_config.json max_audio_clip_s 35) at quiet points" }
 notes = "No vLLM release serves this model yet: it runs in its own serving environment (serving_env = vllm-cohere2, serving/vllm-cohere2/requirements.txt: vLLM main at 3f413d24, the merge of vllm-project/vllm#73094, which adds the cohere_asr_v2 class and the transcript_mode field). Every other vLLM row stays on the shared pin, so x_raven.engine of this row names another engine than theirs. Not gated (Apache 2.0). The same weights as CohereLabs/cohere-transcribe-2.0, repackaged in vLLM's layout (this repo's card); 2.15B parameters stored in bf16 (safetensors header). decoding.transcript_mode = verbatim: the model's default (processor_config.json prompt_slots) and the mode of the card's own runs ('our models detect the language and run in verbatim mode'); the shim sends it explicitly, so the row never rests on a default. decoding.language_forced: the shim sends language=de and refuses a request without one; without it the model detects the language (the 'unklang' prompt slot), which the card says costs accuracy on clips under 4 s. generation_config.json sets max_length 512, below max_tokens 1024, and vLLM takes the smaller. trust_remote_code: the card's serve command sets it; the checkpoint ships no code of its own (no auto_map), vLLM's own config class reads it. The card's serve flags (max-num-seqs 1024, kernel and compilation config, VLLM_USE_V2_MODEL_RUNNER=1) tune an H100 for throughput and are not used: vLLM's defaults, like every other recipe. gpu_mem 0.22 (5.2 GiB of a 24 GiB card), measured 2026-12-12 on an RTX 3090 shared with production STT: weights 3.96 GiB, 0.44 GiB peak activations, KV cache for 3,527 tokens, so ~7 requests at the 512-token generation cap decode at once and the rest queue; 20 FLEURS-de clips at 16 sequences peaked at 5.4 GiB on the card (nvidia-smi every 500 ms). The weights plus activations alone take 4.4 GiB (0.19 of the card), so a smaller budget leaves the KV cache too small for a useful batch. German: the card lists German among its 14 languages ('European: English, French, German, ...') and reports FLEURS de WER 2.45 % (own runs, verbatim, language detected) — https://huggingface.co/CohereLabs/cohere-transcribe-2.0"
 
 [recipes."granite-speech-4.1-2b-plus"]
@@ -225,7 +240,7 @@ weights_gb = 5
 gpu_mem = 0.4
 max_num_seqs = 16
 max_model_len = 2048
-chunking = "engine: vLLM's transcription endpoint splits audio longer than the model's clip limit"
+chunking = { mode = "split_above", where = "engine", overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint splits audio longer than the model's clip limit" }
 notes = "max_model_len 2048 is the model card's own flag for smaller cards; a clip that busts it fails loudly with a context-length error. revision is IBM's 2026-10-21 re-upload, a re-trained model (YaRN RoPE, factor 4) and not the checkpoint the September sweep served (1454e6e1). Its text-model weights sit at language_model.model.model.*, which vLLM maps onto GraniteSpeechPlusForConditionalGeneration from 0.33.0 on (vllm-project/vllm#63050). The card now recommends beam search (4 beams, repetition_penalty 2.0); the transcription endpoint decodes greedily like every other model here."
 
 [recipes."phi-4-multimodal"]
@@ -242,7 +257,7 @@ max_model_len = 8192
 snapshot_ignore = ["vision-lora/*"]
 lora_modules = { speech = "speech-lora" }
 args = ["--enable-lora", "--max-lora-rank", "320", "--max-loras", "1", "--limit-mm-per-prompt", "{\"audio\":1}"]
-chunking = "none: the whole clip goes into one chat request, bounded by max_model_len 8192"
+chunking = { mode = "whole_clip", note = "none: the whole clip goes into one chat request, bounded by max_model_len 8192" }
 notes = "No vLLM transcription endpoint: the shim sends a chat completion to the speech LoRA with the prompt 'Transcribe the audio clip into text. The audio is in language: de.' The vision LoRA can never be used with an audio-only prompt budget, so it is neither downloaded nor mounted. Weights plus speech LoRA (~12.1 GB) need gpu_mem >= 0.75 on a 24 GB card."
 
 [recipes."moss-transcribe-diarize"]
@@ -256,7 +271,7 @@ gpu_mem = 0.4
 max_num_seqs = 2
 trust_remote_code = true
 max_model_len = 8192
-chunking = "engine: vLLM's transcription endpoint; max_model_len 8192 instead of the declared 131072, whose KV cache does not fit a 0.4 budget"
+chunking = { mode = "split_above", where = "engine", overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint; max_model_len 8192 instead of the declared 131072, whose KV cache does not fit a 0.4 budget" }
 notes = "The output carries speaker and timestamp markup ([0.48][S01]text[1.66]); the server passes it through and the harness parses it (raven_asr.output_formats): prediction holds the spoken text, raw_prediction the server output. max_num_seqs 2 matches the 0.4 budget; give a full card more."
 
 [recipes."qwen3-asr-1.7b"]
@@ -269,7 +284,7 @@ weights_gb = 5
 gpu_mem = 0.4
 max_num_seqs = 16
 max_model_len = 16384
-chunking = "engine: vLLM's transcription endpoint; max_model_len 16384 instead of the declared 65536, whose KV cache does not fit a 0.4 budget"
+chunking = { mode = "split_above", where = "engine", overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint; max_model_len 16384 instead of the declared 65536, whose KV cache does not fit a 0.4 budget" }
 notes = "Short-audio-tuned. vLLM ships the model's config class, so no remote code."
 
 [recipes."voxtral-mini-3b-2507"]
@@ -282,7 +297,7 @@ weights_gb = 10
 gpu_mem = 0.85
 max_num_seqs = 16
 args = ["--tokenizer-mode", "mistral", "--config-format", "mistral", "--load-format", "mistral"]
-chunking = "engine: vLLM's transcription endpoint; 32k-token context (~30 min of audio)"
+chunking = { mode = "split_above", where = "engine", overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint; 32k-token context (~30 min of audio)" }
 notes = "The model card's serve command. Mistral-format loading reads consolidated.safetensors (9.35 GB) instead of the HF shards. Below ~0.75 of a 24 GB card vLLM finds no memory for the KV cache."
 
 [recipes."primeline-whisper-large-v3-german"]
@@ -294,7 +309,7 @@ precision = { weights = "bf16", activations = "bf16", scheme = "none", tensor_pa
 weights_gb = 4
 gpu_mem = 0.4
 max_num_seqs = 16
-chunking = "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window"
+chunking = { mode = "split_above", where = "engine", above_s = 30, window_s = 30, overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window" }
 notes = "Served in bfloat16, the format model.safetensors stores at the pinned commit (all 1259 tensors; config.json says float16, which is why vLLM's \"auto\" would cast). Runs before 2026-11-02 served an fp16 cast (vLLM --dtype float16); those rows carry precision fp16 (cast from bf16) and are superseded by the run-4 re-measurement (#82)."
 
 [recipes."primeline-whisper-large-v3-turbo-german"]
@@ -306,7 +321,7 @@ precision = { weights = "bf16", activations = "bf16", scheme = "none", tensor_pa
 weights_gb = 2
 gpu_mem = 0.4
 max_num_seqs = 16
-chunking = "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window"
+chunking = { mode = "split_above", where = "engine", above_s = 30, window_s = 30, overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window" }
 notes = "bfloat16 = the checkpoint's dtype."
 
 [recipes."openai-whisper-large-v3"]
@@ -320,7 +335,7 @@ gpu_mem = 0.4
 max_num_seqs = 16
 serve_from_snapshot = true
 snapshot_ignore = ["*fp32*", "*.bin", "*.msgpack"]
-chunking = "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window"
+chunking = { mode = "split_above", where = "engine", above_s = 30, window_s = 30, overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window" }
 notes = "The repo has no standard safetensors index, so vLLM would download every variant (~9.3 GB); a filtered snapshot of the fp16 weights is served under the model id instead. float16 = the checkpoint's dtype."
 
 [recipes."openai-whisper-large-v3-turbo"]
@@ -332,7 +347,7 @@ precision = { weights = "fp16", activations = "fp16", scheme = "none", tensor_pa
 weights_gb = 2
 gpu_mem = 0.4
 max_num_seqs = 16
-chunking = "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window"
+chunking = { mode = "split_above", where = "engine", above_s = 30, window_s = 30, overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint splits audio longer than Whisper's 30 s window" }
 notes = "float16 = the checkpoint's dtype. The repo holds one model.safetensors, so vLLM downloads nothing else. German: the card lists de among Whisper's languages, and 'Whisper large-v3-turbo is a finetuned version of a pruned Whisper large-v3 ... the number of decoding layers have reduced from 32 to 4' — https://huggingface.co/openai/whisper-large-v3-turbo"
 
 [recipes."granite-speech-5.0-2b"]
@@ -347,7 +362,7 @@ max_num_seqs = 16
 max_model_len = 2048
 serve_from_snapshot = true
 snapshot_ignore = ["out_llm.safetensors", "*.wav", "assets/*"]
-chunking = "engine: vLLM's transcription endpoint splits audio longer than the model's clip limit"
+chunking = { mode = "split_above", where = "engine", overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint splits audio longer than the model's clip limit" }
 notes = "GraniteSpeechForConditionalGeneration, a class vLLM 0.33.0 registers. The repo ships out_llm.safetensors (a 100353x1024 output head as bare weight/bias) next to model.safetensors and no index; vLLM loads every safetensors file of an index-less repo and fails on tensors no module owns, so a snapshot without it is served under the model id (launch.py refuses a snapshot that still holds it). max_model_len 2048 is the card's own serve flag. vLLM's transcription prompt names no language, as for granite-speech-4.1. German: 'multilingual automatic speech recognition (ASR) and bidirectional automatic speech translation (AST) for English, French, German, Spanish, Portuguese and Japanese' — https://huggingface.co/ibm-granite/granite-speech-5.0-2b"
 
 [recipes."voxtral-mini-4b-realtime-2602"]
@@ -361,7 +376,7 @@ gpu_mem = 0.7
 max_num_seqs = 16
 max_model_len = 16384
 args = ["--tokenizer-mode", "mistral", "--config-format", "mistral", "--load-format", "mistral", "--compilation-config", "{\"cudagraph_mode\": \"PIECEWISE\"}"]
-chunking = "none: vLLM's transcription endpoint sends the whole file as one offline request (no clip limit for this class); max_model_len 16384 text positions at 80 ms each hold ~21 min, instead of the declared 131072, whose RoPE tables only cost memory here"
+chunking = { mode = "whole_clip", note = "none: vLLM's transcription endpoint sends the whole file as one offline request (no clip limit for this class); max_model_len 16384 text positions at 80 ms each hold ~21 min, instead of the declared 131072, whose RoPE tables only cost memory here" }
 notes = "A streaming model served OFFLINE: vLLM 0.33.0's VoxtralRealtimeGeneration answers /v1/audio/transcriptions with mistral-common's StreamingMode.OFFLINE, no websocket. The transcription delay is the checkpoint's own tekken.json transcription_delay_ms = 480 at the pinned commit — the setting of the card's FLEURS table and its recommended 'sweet spot'. Mistral-format loading reads consolidated.safetensors (8.9 GB); cudagraph_mode PIECEWISE is the card's serve flag (the class refuses FULL cudagraphs for mixed batches). stop_at_audio_end: the model decodes one token per 80 ms frame and vLLM 0.33.0 does not stop it at the last one; past it the batch's audio rows shift onto the wrong requests and transcripts continue with other clips (raven.eval#89, measured on 20 FLEURS clips: 8-11 leaked at concurrency 2-8, none at 1). The shim caps every request at the audio end, the bound vllm-project/vllm#54516 adds upstream — drop the flag once a pinned vLLM carries it. gpu_mem 0.7: 0.6 leaves 5.1 GiB KV cache on a 24 GB card and max_model_len 16384 needs 5.7 GiB, so the engine refuses to start. German: FLEURS German 6.19 % at 480 ms delay — https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602"
 
 [recipes."vibevoice-asr"]
@@ -376,7 +391,7 @@ max_num_seqs = 4
 max_model_len = 16384
 args = ["--limit-mm-per-prompt", "{\"audio\":1}"]
 vllm_plugins = ["raven_ragged_audio", "raven_audio_duration"]
-chunking = "none: the whole clip goes into one chat request; the card's 64K context holds 60 min, max_model_len 16384 holds ~15 min of audio plus the answer"
+chunking = { mode = "whole_clip", note = "none: the whole clip goes into one chat request; the card's 64K context holds 60 min, max_model_len 16384 holds ~15 min of audio plus the answer" }
 notes = "Microsoft's transformers-format release of microsoft/VibeVoice-ASR: the original repo's VibeVoiceForASRTraining has no vLLM class, this one's VibeVoiceAsrForConditionalGeneration runs on vLLM 0.33.0's Transformers modeling backend (no transcription endpoint: the shim sends a chat completion with the audio and one context sentence, and the repo's chat template writes the model's own instruction around it). ~8.7B parameters in bfloat16 (16.7 GB): gpu_mem 0.85 (measured smallest working budget) and 4 sequences, which leaves room for a small embedding server on the same 24 GB card (four concurrent 48 s clips, the longest in any dataset, peaked at 22.3 GB including a 1.4 GB co-tenant). The answer is a JSON list of timed speaker turns; the harness parses it (raven_asr.output_formats 'vibevoice-json'), prediction = the turns' Content, raw_prediction = the answer. Language: the model has no language parameter (the card: it 'requires no explicit language setting'; transformers' VibeVoiceAsrProcessor.apply_transcription_request takes only a free-text prompt, 'extra context'). Its one input besides the audio is a context text, which chat_template.jinja writes as 'This is a N seconds audio, with extra info: <context>' and which Microsoft documents for hotwords and metadata (context_info in microsoft/VibeVoice vibevoice/processor/vibevoice_asr_processor.py; customized_context, 'domain-specific terms or context sentences', in finetuning-asr/README.md). decoding.language_forced = true: the shim turns the request's language=de into the context sentence 'The audio is in German.' (raven.eval#104). It is a hint the model was trained to read, not a decoder constraint. Runs before it sent no language, and on the XSID German control set ~38 answers came back in another language. vllm_plugins: on vLLM 0.33.0 a batch of clips of different lengths killed the engine (raven.eval#93); vLLM encodes such clips one at a time but passes padding_mask as a one-element list, and the plugin (serving/vllm/plugin) makes it the batch of one the model expects. Encoding stays per clip, so a clip's features do not depend on its batch. raven_audio_duration: vLLM calls the processor with dummy text, so the chat template's '<|AUDIO_DURATION|>' reached the model literally, and the model, not told the clip's length, ran on to the output cap in invented [Noise] turns (raven.eval#96); the plugin fills in the duration exactly as VibeVoiceAsrProcessor does. Non-speech tags such as [Noise] are dropped from prediction by the parser, raw_prediction keeps them. German: the card's language list carries 'de # German', 'over 50 languages' — https://huggingface.co/microsoft/VibeVoice-ASR"
 
 # ── vLLM, quantized, tensor-parallel over two cards ─────────────────────────
@@ -399,7 +414,7 @@ weights_gb = 29
 gpu_mem = 0.9
 max_num_seqs = 16
 args = ["--tokenizer-mode", "mistral", "--config-format", "mistral", "--load-format", "mistral"]
-chunking = "engine: vLLM's transcription endpoint; 32k-token context (~30 min of audio)"
+chunking = { mode = "split_above", where = "engine", overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint; 32k-token context (~30 min of audio)" }
 notes = "mistralai/Voxtral-Small-24B-2507 (bf16, ~48 GB) does not fit a 24 GB card and Mistral publishes no quantized build; this is RedHat AI's llm-compressor FP8 build of it (recipe.yaml in the repo): per-channel FP8-E4M3 weights (MSE observer, no calibration data) on the language model's MLP Linear layers only; the audio encoder, the projector, every attention layer and lm_head stay bf16 (its ignore list). Mistral format (consolidated.safetensors, 28.4 GB, ~14 GB per card at TP 2). vLLM 0.33.0 loads it through VoxtralForConditionalGeneration.maybe_update_quant_config (voxtral.py:562-648, maps the Mistral names of the ignore list onto vLLM's modules). On an RTX 3090 (compute capability 8.6) compressed-tensors' W8A8-FP8 needs 8.9 (compressed_tensors_w8a8_fp8.py:83-85), so vLLM serves it weight-only as CompressedTensorsW8A16Fp8 (compressed_tensors.py:896-912); dynamic activation quantization is dropped and the computation runs in bf16. The launcher disables the Humming kernel so Marlin runs, as the scheme says; the engine log names it ('Selected MarlinFP8ScaledMMLinearKernel'). Its control is voxtral-small-24b-2507-bf16-control. German: 'Natively multilingual: ... German ...' — https://huggingface.co/mistralai/Voxtral-Small-24B-2507; RedHat's card reports FLEURS German WER 3.41 % (bf16) and 3.36 % (this FP8) — https://huggingface.co/RedHatAI/Voxtral-Small-24B-2507-FP8-dynamic"
 
 [recipes."voxtral-small-24b-2507-bf16-control"]
@@ -412,7 +427,7 @@ weights_gb = 49
 gpu_mem = 0.9
 max_num_seqs = 4
 args = ["--tokenizer-mode", "mistral", "--config-format", "mistral", "--load-format", "mistral", "--cpu-offload-gb", "14"]
-chunking = "engine: vLLM's transcription endpoint; 32k-token context (~30 min of audio)"
+chunking = { mode = "split_above", where = "engine", overlap_s = 0, boundary = "quiet_point", condition_on_previous_text = false, pieces = "batched", note = "engine: vLLM's transcription endpoint; 32k-token context (~30 min of audio)" }
 notes = "The bf16 control of voxtral-small-24b-2507-fp8, run on FLEURS-de only. consolidated.safetensors (48.5 GB) is ~24.3 GB per card at TP 2; --cpu-offload-gb 14 (per GPU, vllm/config/offload.py:23-32) keeps ~14 GB of each card's share in pinned host RAM (28 GB of the host's 125 GB) and streams it over PCIe in every forward pass, which leaves ~8 GB per card for the KV cache and activations at gpu_mem 0.9. Slow by design; the numbers it produces are the bf16 model's. The weights are the ones RedHat quantized: consolidated.safetensors has the same LFS sha256 (421cd598…abea7e) at the repo's first commit (2025-07-15) and at the pinned one."
 
 [recipes."nemotron-3.5-transcribe-30b-a4b-w8a16"]
@@ -428,7 +443,7 @@ max_num_seqs = 16
 max_model_len = 16384
 trust_remote_code = true
 args = ["--no-enable-prefix-caching", "--mm-processor-cache-gb", "0", "--limit-mm-per-prompt", "{\"audio\":1}"]
-chunking = "none: the whole clip goes into one chat request, bounded by max_model_len 16384"
+chunking = { mode = "whole_clip", note = "none: the whole clip goes into one chat request, bounded by max_model_len 16384" }
 notes = "NVIDIA's bf16 release (nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B@c17667641642c4265ff2b7037dd101b7d4567634, 67.5 GB) does not fit two 24 GB cards with room to serve, and NVIDIA's FP8 build quantizes the audio encoder too, whose FP8 GEMM has no sm86 kernel. This is our own build of it, made by serving/quantize/nemotron_transcribe_w8a16.py: every Linear of the language model's decoder layers (6004) in int8, one scale per output channel, symmetric round-to-nearest, no calibration data; the audio encoder (perception) and its projector, the CTC timestamp head, MTP layers, embeddings, lm_head, MoE routers, Mamba conv1d and every norm stay bit-identical bf16/fp32. Checkpoint hash (sha256 of its SHA256SUMS, serving/quantize/nemotron_transcribe_w8a16.SHA256SUMS): c65f885abdb13143e7f003d8aab827215e1b9aed62b03a23b24cb846dd386638. ~36 GB, ~18 GB per card at TP 2. Served as compressed-tensors W8A16 with bf16 activations; the launcher pins Marlin for the dense linears (Humming disabled) and for the experts (--moe-backend marlin), as the scheme says. Loaded by NeMo Speech's vLLM plugin (vllm_plugins, pinned in vllm/requirements.txt); --trust-remote-code is the card's own flag. The shim sends the card's chat request (verbatim benchmark instruction, reasoning off); its instruction says 'Language: as spoken', so the model is NOT forced to German. Its control is nemotron-3.5-transcribe-30b-a4b-bf16-control. License OpenMDW-1.1, as the source. German: the card lists 'German ✓ Leading' and reports FLEURS German WER 2.73 and CoVoST2 German 2.98 — https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B"
 
 [recipes."nemotron-3.5-transcribe-30b-a4b-bf16-control"]
@@ -444,7 +459,7 @@ max_num_seqs = 4
 max_model_len = 16384
 trust_remote_code = true
 args = ["--no-enable-prefix-caching", "--mm-processor-cache-gb", "0", "--limit-mm-per-prompt", "{\"audio\":1}", "--cpu-offload-gb", "16"]
-chunking = "none: the whole clip goes into one chat request, bounded by max_model_len 16384"
+chunking = { mode = "whole_clip", note = "none: the whole clip goes into one chat request, bounded by max_model_len 16384" }
 notes = "The bf16 control of nemotron-3.5-transcribe-30b-a4b-w8a16, run on FLEURS-de only. NVIDIA's release as published (one model.safetensors, 67.5 GB, NeMo layout that the plugin renames on load), ~34 GB per card at TP 2; --cpu-offload-gb 16 (per GPU, vllm/config/offload.py:23-32) keeps 16 GB of each card's share in pinned host RAM (~32 GB of the host's 125 GB) and streams it over PCIe in every forward pass. Slow by design; the numbers it produces are the bf16 model's. The weights are the ones the quantized build was made from (same repo and revision). Same request and prompt as the quantized row: not forced to German ('Language: as spoken'). Same NeMo plugin, plus raven_mamba_live_conv (serving/vllm/plugin): vLLM 0.33.0's MambaMixer2 keeps a view of conv1d.weight in a buffer (mamba_mixer2.py:473-477) that offloading leaves on memory no weight is loaded into, so the offloaded Mamba layers convolved with uninitialised memory; the first run of this row (2026-11-08) answered every clip with punctuation for that reason (raven.eval#101). License OpenMDW-1.1. German: 'German ✓ Leading', FLEURS German WER 2.73, CoVoST2 German 2.98 — https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B"
 
 # ── transformers stand-in (behind the same shim) ────────────────────────────
@@ -459,7 +474,7 @@ precision = { weights = "fp32", activations = "fp32", scheme = "none", tensor_pa
 weights_gb = 1
 gpu_mem = 0.4
 max_num_seqs = 1
-chunking = "none: the whole clip in one generate(); max_new_tokens is the smaller of the model card's formula (6.5 tokens per second of audio + 2) and decoding.max_tokens"
+chunking = { mode = "whole_clip", note = "none: the whole clip in one generate(); max_new_tokens is the smaller of the model card's formula (6.5 tokens per second of audio + 2) and decoding.max_tokens" }
 notes = "Encoder-decoder outside Whisper; vLLM has no class for it. vllm/transformers_server.py serves it with transformers, attention_mask always passed, one generate() at a time."
 
 [recipes."granite-speech-5.0-470m-turboctc"]
@@ -472,5 +487,5 @@ precision = { weights = "bf16", activations = "bf16", scheme = "none", tensor_pa
 weights_gb = 1
 gpu_mem = 0.4
 max_num_seqs = 1
-chunking = "none: the whole clip in one forward pass; block attention over 128-frame blocks keeps memory linear in the clip length"
+chunking = { mode = "whole_clip", note = "none: the whole clip in one forward pass; block attention over 128-frame blocks keeps memory linear in the clip length" }
 notes = "A CTC conformer (greedy argmax per 80 ms frame, the card's 'inference is done non-autoregressively with greedy decoding'); vLLM 0.33.0 has no class for it, so vllm/transformers_server.py serves it natively in transformers 5.20.2 (the card needs >= 5.16.0), one forward pass at a time. max_tokens bounds no loop here (see the header). The pinned commit is the 2026-10-21 multilingual release, not the English-only 947f59a. German: 'a compact 470 million parameter multilingual ASR model for English, French, German, Spanish, Portuguese, Italian and Japanese' — https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"
