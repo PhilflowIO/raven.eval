@@ -62,5 +62,26 @@
       "--out",
       "/home/dave/raven-eval-bench/raven.eval/results/reproduce/fhnw-all-dialects"
     ]
-  }
+  },
+  "longform": {
+    "mode": "whole_clip",
+    "where": null,
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": null,
+    "boundary": null,
+    "vad": null,
+    "condition_on_previous_text": null,
+    "pieces": null,
+    "note": "Clips up to 180 s go to the Modal app's transcribe, longer ones to transcribe_longform, which runs Parakeet with local attention in one call: no clip is cut. The Modal app's source is not in this repository; what it does is stated by the adapter (raven_asr/adapters/modal_app.py).",
+    "source": "raven_asr/longform.py MODAL_LONGFORM_THRESHOLD_S"
+  },
+  "post_hoc": [
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "raven_asr/adapters/modal_app.py at raven.eval 1aaa3b758642 (the run's own commit) routes modal-parakeet to transcribe_longform above 180 s, the threshold declared today",
+      "at": "2026-12-15T14:59:02.364Z"
+    }
+  ]
 }

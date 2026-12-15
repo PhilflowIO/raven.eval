@@ -664,6 +664,25 @@
       "why": "these subsets finished before per-subset manifests were recorded; the operator states they ran under this summary's run_manifest",
       "tool": "raven_asr.resummarize",
       "at": "2026-11-09T17:15:38.172Z"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe qwen3-asr-1.7b sha256 2fbf998c60c3; serving/ at raven.eval f25c72ed3185 (the run's own commit) hashes to exactly that, and its chunking reads \"engine: vLLM's transcription endpoint; max_model_len 16384 instead of the declared 65536, whose KV cache does not fit a 0.4 budget\", which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "split_above",
+    "where": "engine",
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": 0,
+    "boundary": "quiet_point",
+    "vad": null,
+    "condition_on_previous_text": false,
+    "pieces": "batched",
+    "note": "engine: vLLM's transcription endpoint; max_model_len 16384 instead of the declared 65536, whose KV cache does not fit a 0.4 budget",
+    "source": "serving/recipes.toml [recipes.\"qwen3-asr-1.7b\"].chunking"
+  }
 }

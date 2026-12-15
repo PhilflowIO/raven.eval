@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from ..longform import MODAL_LONGFORM_THRESHOLD_S
 from ..retry import with_retry
 from .base import TranscribeResult, encode_wav_pcm16, resample_mono
 
@@ -53,12 +54,9 @@ def to_input_rate(audio: np.ndarray, sample_rate: int) -> np.ndarray:
 # Modal-side ``transcribe_longform`` function. Below this threshold, the
 # short-clip ``transcribe`` is used. The Modal-side functions internally
 # decide whether to chunk (Silero-VAD) or single-call (parakeet local-attn).
-DEFAULT_LONGFORM_THRESHOLD_S: dict[str, float] = {
-    "modal-parakeet": 180.0,
-    "modal-qwen3-asr": 180.0,
-    "modal-voxtral-2507": 180.0,
-    "modal-voxtral-2602": 180.0,
-}
+# Declared in raven_asr.longform, which every run records (#158): the number
+# this adapter routes on and the number a summary names are one object.
+DEFAULT_LONGFORM_THRESHOLD_S: dict[str, float] = MODAL_LONGFORM_THRESHOLD_S
 _DEFAULT_LONGFORM_FALLBACK_S: float = 180.0
 
 

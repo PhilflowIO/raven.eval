@@ -340,6 +340,23 @@ class RecipeError(ValueError):
     """A recipe is missing, ambiguous or malformed."""
 
 
+def _chunking_problem(chunking: object) -> str:
+    """Why a recipe's ``chunking`` is not a long-audio declaration, or ``""``.
+
+    Only the shape is held here: a table with a ``mode`` and a ``note`` in
+    words. The vocabulary and what each mode allows are the harness's
+    (``raven_asr/longform.py``), which reads the table into every run's summary
+    and refuses one it does not know; this module stays stdlib-only and imports
+    nothing from the harness.
+    """
+    if not isinstance(chunking, dict):
+        return "chunking must be a table (mode, ..., note), see the recipes.toml header"
+    for key in ("mode", "note"):
+        if not (isinstance(chunking.get(key), str) and chunking[key].strip()):
+            return f"chunking.{key} must be a non-empty string"
+    return ""
+
+
 def load_recipes(path: Path = RECIPES_FILE) -> dict[str, dict[str, Any]]:
     """Every recipe, keyed by recipe id, validated against the engine's keys."""
     with path.open("rb") as fh:
@@ -362,6 +379,8 @@ def load_recipes(path: Path = RECIPES_FILE) -> dict[str, dict[str, Any]]:
         if missing:
             raise RecipeError(f"recipe {rid!r}: {engine} needs {sorted(missing)}")
         if problem := _decoding_problem(engine, recipe["decoding"]):
+            raise RecipeError(f"recipe {rid!r}: {problem}")
+        if problem := _chunking_problem(recipe["chunking"]):
             raise RecipeError(f"recipe {rid!r}: {problem}")
         if not _REVISION.fullmatch(str(recipe["revision"])):
             raise RecipeError(

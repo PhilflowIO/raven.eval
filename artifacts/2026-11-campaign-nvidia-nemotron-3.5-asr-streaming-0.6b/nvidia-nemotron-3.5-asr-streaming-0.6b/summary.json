@@ -873,6 +873,25 @@
         "xsid-de-control"
       ],
       "at": "2026-11-09T17:15:23Z"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe nvidia-nemotron-3.5-asr-streaming-0.6b sha256 5d37c6fbef0d; serving/ at raven.eval b0f6b6f7df63 (the run's own commit) hashes to exactly that, and its chunking reads 'server: local attention [256, 256]; audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps', which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "split_above",
+    "where": "server",
+    "above_s": 900,
+    "window_s": 600,
+    "overlap_s": 3,
+    "boundary": "fixed",
+    "vad": null,
+    "condition_on_previous_text": false,
+    "pieces": "sequential",
+    "note": "server: local attention [256, 256]; audio over 900 s is cut into 600 s windows with 3 s overlap and stitched by timestamps",
+    "source": "serving/recipes.toml [recipes.\"nvidia-nemotron-3.5-asr-streaming-0.6b\"].chunking"
+  }
 }

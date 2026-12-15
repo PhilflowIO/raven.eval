@@ -842,6 +842,25 @@
       ],
       "at": "2026-11-09T17:35:07.518Z",
       "why": "the operator's hardware label named the host; a public artifact names hardware, not infrastructure (raven_asr/throughput.py)"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe voxtral-mini-4b-realtime-2602 sha256 f1d189dd8e71; serving/ at raven.eval 3055509b7a4e (the run's own commit) hashes to exactly that, and its chunking reads \"none: vLLM's transcription endpoint sends the whole file as one offline request (no clip limit for this class); max_model_len 16384 text positions at 80 ms each hold ~21 min, instead of the declared 131072, whose RoPE tables only cost memory here\", which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "whole_clip",
+    "where": null,
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": null,
+    "boundary": null,
+    "vad": null,
+    "condition_on_previous_text": null,
+    "pieces": null,
+    "note": "none: vLLM's transcription endpoint sends the whole file as one offline request (no clip limit for this class); max_model_len 16384 text positions at 80 ms each hold ~21 min, instead of the declared 131072, whose RoPE tables only cost memory here",
+    "source": "serving/recipes.toml [recipes.\"voxtral-mini-4b-realtime-2602\"].chunking"
+  }
 }

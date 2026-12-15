@@ -826,6 +826,25 @@
       ],
       "at": "2026-11-09T17:35:07.518Z",
       "why": "the operator's hardware label named the host; a public artifact names hardware, not infrastructure (raven_asr/throughput.py)"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe granite-speech-5.0-2b sha256 8c27e5884b6e; serving/ at raven.eval b0f6b6f7df63 (the run's own commit) hashes to exactly that, and its chunking reads \"engine: vLLM's transcription endpoint splits audio longer than the model's clip limit\", which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "split_above",
+    "where": "engine",
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": 0,
+    "boundary": "quiet_point",
+    "vad": null,
+    "condition_on_previous_text": false,
+    "pieces": "batched",
+    "note": "engine: vLLM's transcription endpoint splits audio longer than the model's clip limit",
+    "source": "serving/recipes.toml [recipes.\"granite-speech-5.0-2b\"].chunking"
+  }
 }

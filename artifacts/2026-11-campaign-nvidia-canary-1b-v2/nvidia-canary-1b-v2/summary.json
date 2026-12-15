@@ -906,6 +906,25 @@
       ],
       "at": "2026-11-09T17:35:07.518Z",
       "why": "the operator's hardware label named the host; a public artifact names hardware, not infrastructure (raven_asr/throughput.py)"
+    },
+    {
+      "step": "longform-backfill",
+      "tool": "raven_asr.backfill_longform",
+      "evidence": "the server reported recipe nvidia-canary-1b-v2 sha256 20af60ed5605; serving/ at raven.eval b0f6b6f7df63 (the run's own commit) hashes to exactly that, and its chunking reads \"NeMo's AED long-form chunking; it needs a single input, so clips over batch_max_audio_s run unbatched\", which serving/recipes.toml declares as this table",
+      "at": "2026-12-15T14:59:02.364Z"
     }
-  ]
+  ],
+  "longform": {
+    "mode": "split_above",
+    "where": "engine",
+    "above_s": null,
+    "window_s": null,
+    "overlap_s": null,
+    "boundary": null,
+    "vad": null,
+    "condition_on_previous_text": null,
+    "pieces": null,
+    "note": "NeMo's AED long-form chunking; it needs a single input, so clips over batch_max_audio_s run unbatched",
+    "source": "serving/recipes.toml [recipes.\"nvidia-canary-1b-v2\"].chunking"
+  }
 }
