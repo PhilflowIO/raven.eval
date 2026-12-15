@@ -1022,7 +1022,7 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| primeline-parakeet | 4.02 | 3.74 | -0.28 | 4.06 | 1 | 1 |
+| primeline-parakeet | 4.02 | 3.74 | -0.28 | 4.05 | 1 | 1 |
 
 0 of 1 systems change rank flozi-strict → glm-de.
 
@@ -1030,31 +1030,31 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| cohere-transcribe-2.0 | 2.23 | 2.13 | -0.10 | 2.32 | 1 | 1 |
-| primeline-whisper-large-v3-turbo-german | 2.60 | 2.54 | -0.06 | 2.68 | 2 | 2 |
-| primeline-whisper-large-v3-german | 2.83 | 2.77 | -0.06 | 2.89 | **3 → 4** | 4 |
-| nemotron-3.5-transcribe-30b-a4b-w8a16 | 2.84 | 2.72 | -0.12 | 2.72 | **4 → 3** | 3 |
-| cohere-transcribe-03-2026 | 2.94 | 2.81 | -0.13 | 3.04 | 5 | 6 |
-| primeline-parakeet | 2.94 | 2.87 | -0.07 | 3.01 | **6 → 7** | 5 |
-| voxtral-small-24b-2507-fp8 | 2.97 | 2.86 | -0.12 | 3.11 | **7 → 6** | 7 |
-| granite-speech-5.0-2b | 3.07 | 2.94 | -0.14 | 3.17 | 8 | 8 |
-| granite-speech-5.0-470m-turboctc | 3.12 | 3.00 | -0.12 | 3.20 | 9 | 9 |
-| openai-whisper-large-v3 | 3.27 | 3.13 | -0.14 | 3.33 | 10 | 10 |
-| openai-whisper-large-v3-turbo | 3.61 | 3.48 | -0.13 | 3.68 | 11 | 14 |
-| nvidia-parakeet-tdt-0.6b-v3 | 3.63 | 3.53 | -0.10 | 3.46 | **12 → 13** | 12 |
-| nvidia-canary-1b-v2 | 3.64 | 3.51 | -0.13 | 3.45 | **13 → 12** | 11 |
-| nvidia-nemotron-labs-unified-asr-0.6b | 3.64 | 3.54 | -0.10 | 3.50 | 14 | 13 |
-| granite-speech-4.1-2b-plus | 3.81 | 3.67 | -0.14 | 3.94 | 15 | 15 |
-| qwen3-asr-1.7b | 3.99 | 3.89 | -0.11 | 4.09 | 16 | 16 |
-| voxtral-mini-4b-realtime-2602 | 4.37 | 4.24 | -0.13 | 4.46 | 17 | 17 |
-| moonshine-streaming-small-de | 4.48 | 4.36 | -0.13 | 4.58 | 18 | 18 |
-| voxtral-mini-3b-2507 | 4.50 | 4.39 | -0.12 | 4.66 | 19 | 19 |
-| phi-4-multimodal | 4.87 | 4.73 | -0.15 | 4.97 | 20 | 20 |
-| nvidia-nemotron-3.5-asr-streaming-0.6b | 6.24 | 6.09 | -0.15 | 6.18 | 21 | 21 |
-| moss-transcribe-diarize | 6.73 | 6.58 | -0.15 | 6.80 | 22 | 23 |
+| cohere-transcribe-2.0 | 2.23 | 2.13 | -0.10 | 2.31 | 1 | 1 |
+| primeline-whisper-large-v3-turbo-german | 2.60 | 2.54 | -0.06 | 2.67 | 2 | 2 |
+| primeline-whisper-large-v3-german | 2.83 | 2.77 | -0.06 | 2.88 | **3 → 4** | 4 |
+| nemotron-3.5-transcribe-30b-a4b-w8a16 | 2.84 | 2.72 | -0.12 | 2.69 | **4 → 3** | 3 |
+| cohere-transcribe-03-2026 | 2.94 | 2.81 | -0.13 | 3.02 | 5 | 6 |
+| primeline-parakeet | 2.94 | 2.87 | -0.07 | 3.00 | **6 → 7** | 5 |
+| voxtral-small-24b-2507-fp8 | 2.97 | 2.86 | -0.12 | 3.09 | **7 → 6** | 7 |
+| granite-speech-5.0-2b | 3.07 | 2.94 | -0.14 | 3.16 | 8 | 8 |
+| granite-speech-5.0-470m-turboctc | 3.12 | 3.00 | -0.12 | 3.18 | 9 | 9 |
+| openai-whisper-large-v3 | 3.27 | 3.13 | -0.14 | 3.32 | 10 | 10 |
+| openai-whisper-large-v3-turbo | 3.61 | 3.48 | -0.13 | 3.67 | 11 | 14 |
+| nvidia-parakeet-tdt-0.6b-v3 | 3.63 | 3.53 | -0.10 | 3.45 | **12 → 13** | 12 |
+| nvidia-canary-1b-v2 | 3.64 | 3.51 | -0.13 | 3.43 | **13 → 12** | 11 |
+| nvidia-nemotron-labs-unified-asr-0.6b | 3.64 | 3.54 | -0.10 | 3.49 | 14 | 13 |
+| granite-speech-4.1-2b-plus | 3.81 | 3.67 | -0.14 | 3.92 | 15 | 15 |
+| qwen3-asr-1.7b | 3.99 | 3.89 | -0.11 | 4.07 | 16 | 16 |
+| voxtral-mini-4b-realtime-2602 | 4.37 | 4.24 | -0.13 | 4.43 | 17 | 17 |
+| moonshine-streaming-small-de | 4.48 | 4.36 | -0.13 | 4.57 | 18 | 18 |
+| voxtral-mini-3b-2507 | 4.50 | 4.39 | -0.12 | 4.64 | 19 | 19 |
+| phi-4-multimodal | 4.87 | 4.73 | -0.15 | 4.91 | 20 | 20 |
+| nvidia-nemotron-3.5-asr-streaming-0.6b | 6.24 | 6.09 | -0.15 | 6.11 | 21 | 21 |
+| moss-transcribe-diarize | 6.73 | 6.58 | -0.15 | 6.77 | 22 | 23 |
 | xai-grok-voice-transcribe-2.0 | 6.87 | 6.77 | -0.10 | 6.62 | 23 | 22 |
-| xai-grok-voice-transcribe-1.0 | 7.21 | 7.21 | +0.01 | 6.84 | 24 | 24 |
-| vibevoice-asr | 8.25 | 8.14 | -0.11 | 8.42 | 25 | 25 |
+| xai-grok-voice-transcribe-1.0 | 7.21 | 7.21 | +0.01 | 6.79 | 24 | 24 |
+| vibevoice-asr | 8.25 | 8.14 | -0.11 | 8.40 | 25 | 25 |
 
 6 of 25 systems change rank flozi-strict → glm-de.
 
@@ -1070,32 +1070,32 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| openai-whisper-large-v3 | 23.77 | 23.60 | -0.17 | 23.76 | 1 | 1 |
-| cohere-transcribe-2.0 | 24.50 | 24.35 | -0.15 | 24.44 | 2 | 2 |
-| voxtral-small-24b-2507-fp8 | 24.77 | 24.64 | -0.13 | 24.69 | 3 | 3 |
-| voxtral-mini-3b-2507 | 26.53 | 26.39 | -0.14 | 26.71 | 4 | 5 |
-| openai-whisper-large-v3-turbo | 26.60 | 26.41 | -0.19 | 26.61 | 5 | 4 |
-| primeline-whisper-large-v3-german | 29.14 | 29.00 | -0.14 | 29.21 | 6 | 6 |
-| cohere-transcribe-03-2026 | 30.39 | 30.22 | -0.17 | 30.36 | 7 | 7 |
-| modal-parakeet | 31.04 | 30.89 | -0.15 | 31.02 | 8 | 8 |
-| primeline-parakeet | 31.05 | 30.91 | -0.14 | 31.03 | 9 | 9 |
-| primeline-whisper-large-v3-turbo-german | 31.29 | 31.07 | -0.22 | 31.37 | 10 | 10 |
-| moonshine-streaming-small-de | 32.11 | 31.93 | -0.18 | 32.18 | 11 | 11 |
-| qwen3-asr-1.7b | 36.01 | 35.75 | -0.26 | 35.89 | 12 | 12 |
-| nvidia-parakeet-tdt-0.6b-v3 | 36.39 | 36.22 | -0.17 | 36.21 | 13 | 13 |
-| nvidia-nemotron-labs-unified-asr-0.6b | 36.58 | 36.44 | -0.13 | 36.39 | 14 | 14 |
+| openai-whisper-large-v3 | 23.77 | 23.60 | -0.17 | 23.71 | 1 | 1 |
+| cohere-transcribe-2.0 | 24.50 | 24.35 | -0.15 | 24.41 | 2 | 2 |
+| voxtral-small-24b-2507-fp8 | 24.77 | 24.64 | -0.13 | 24.66 | 3 | 3 |
+| voxtral-mini-3b-2507 | 26.53 | 26.39 | -0.14 | 26.67 | 4 | 5 |
+| openai-whisper-large-v3-turbo | 26.60 | 26.41 | -0.19 | 26.56 | 5 | 4 |
+| primeline-whisper-large-v3-german | 29.14 | 29.00 | -0.14 | 29.16 | 6 | 6 |
+| cohere-transcribe-03-2026 | 30.39 | 30.22 | -0.17 | 30.31 | 7 | 7 |
+| modal-parakeet | 31.04 | 30.89 | -0.15 | 30.98 | 8 | 8 |
+| primeline-parakeet | 31.05 | 30.91 | -0.14 | 30.99 | 9 | 9 |
+| primeline-whisper-large-v3-turbo-german | 31.29 | 31.07 | -0.22 | 31.31 | 10 | 10 |
+| moonshine-streaming-small-de | 32.11 | 31.93 | -0.18 | 32.14 | 11 | 11 |
+| qwen3-asr-1.7b | 36.01 | 35.75 | -0.26 | 35.79 | 12 | 12 |
+| nvidia-parakeet-tdt-0.6b-v3 | 36.39 | 36.22 | -0.17 | 36.17 | 13 | 13 |
+| nvidia-nemotron-labs-unified-asr-0.6b | 36.58 | 36.44 | -0.13 | 36.34 | 14 | 14 |
 | xai-grok-voice-transcribe-1.0 | 39.66 | 39.45 | -0.21 | 40.30 | 15 | 15 |
 | xai-grok-voice-transcribe-2.0 | 43.92 | 44.14 | +0.21 | 44.30 | 16 | 16 |
-| nemotron-3.5-transcribe-30b-a4b-w8a16 | 48.13 | 47.83 | -0.31 | 47.50 | 17 | 17 |
-| moss-transcribe-diarize | 50.37 | 50.06 | -0.31 | 50.22 | 18 | 18 |
-| nvidia-canary-1b-v2 | 52.08 | 51.91 | -0.17 | 52.11 | 19 | 19 |
-| voxtral-mini-4b-realtime-2602 | 52.84 | 52.66 | -0.18 | 52.89 | 20 | 20 |
-| granite-speech-5.0-2b | 57.56 | 57.37 | -0.20 | 57.60 | 21 | 21 |
-| granite-speech-5.0-470m-turboctc | 58.83 | 58.54 | -0.28 | 58.47 | 22 | 22 |
-| phi-4-multimodal | 62.86 | 62.67 | -0.18 | 62.73 | 23 | 23 |
-| granite-speech-4.1-2b-plus | 67.12 | 66.91 | -0.21 | 69.19 | 24 | 25 |
-| vibevoice-asr | 68.15 | 67.86 | -0.29 | 66.38 | 25 | 24 |
-| nvidia-nemotron-3.5-asr-streaming-0.6b | 76.88 | 76.72 | -0.16 | 76.40 | 26 | 26 |
+| nemotron-3.5-transcribe-30b-a4b-w8a16 | 48.13 | 47.83 | -0.31 | 47.37 | 17 | 17 |
+| moss-transcribe-diarize | 50.37 | 50.06 | -0.31 | 50.11 | 18 | 18 |
+| nvidia-canary-1b-v2 | 52.08 | 51.91 | -0.17 | 52.06 | 19 | 19 |
+| voxtral-mini-4b-realtime-2602 | 52.84 | 52.66 | -0.18 | 52.84 | 20 | 20 |
+| granite-speech-5.0-2b | 57.56 | 57.37 | -0.20 | 57.51 | 21 | 21 |
+| granite-speech-5.0-470m-turboctc | 58.83 | 58.54 | -0.28 | 58.38 | 22 | 22 |
+| phi-4-multimodal | 62.86 | 62.67 | -0.18 | 62.65 | 23 | 23 |
+| granite-speech-4.1-2b-plus | 67.12 | 66.91 | -0.21 | 69.10 | 24 | 25 |
+| vibevoice-asr | 68.15 | 67.86 | -0.29 | 66.26 | 25 | 24 |
+| nvidia-nemotron-3.5-asr-streaming-0.6b | 76.88 | 76.72 | -0.16 | 76.31 | 26 | 26 |
 
 0 of 26 systems change rank flozi-strict → glm-de.
 
@@ -1103,33 +1103,33 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| voxtral-small-24b-2507-bf16-control | 2.43 | 2.15 | -0.28 | 2.66 | 1 | 2 |
-| voxtral-small-24b-2507-fp8 | 2.43 | 2.15 | -0.28 | 2.67 | 2 | 3 |
-| cohere-transcribe-2.0 | 2.56 | 2.23 | -0.34 | 2.55 | 3 | 1 |
-| nemotron-3.5-transcribe-30b-a4b-bf16-control | 3.76 | 3.43 | -0.33 | 4.29 | 4 | 6 |
-| nemotron-3.5-transcribe-30b-a4b-w8a16 | 3.80 | 3.47 | -0.33 | 4.37 | 5 | 10 |
-| voxtral-mini-3b-2507 | 3.82 | 3.52 | -0.30 | 4.33 | **6 → 7** | 8 |
-| openai-whisper-large-v3 | 3.85 | 3.51 | -0.35 | 3.97 | **7 → 6** | 4 |
-| cohere-transcribe-03-2026 | 3.90 | 3.59 | -0.31 | 4.17 | 8 | 5 |
-| qwen3-asr-1.7b | 4.17 | 3.89 | -0.28 | 4.32 | 9 | 7 |
-| primeline-whisper-large-v3-turbo-german | 4.18 | 3.90 | -0.29 | 4.53 | 10 | 11 |
-| nvidia-canary-1b-v2 | 4.30 | 3.96 | -0.34 | 4.34 | 11 | 9 |
-| primeline-whisper-large-v3-german | 4.36 | 4.13 | -0.22 | 4.93 | 12 | 14 |
-| openai-whisper-large-v3-turbo | 4.58 | 4.18 | -0.39 | 4.63 | 13 | 12 |
-| primeline-parakeet | 4.58 | 4.33 | -0.24 | 4.82 | 14 | 13 |
-| xai-grok-voice-transcribe-2.0 | 4.59 | 4.33 | -0.25 | 5.19 | 15 | 18 |
-| nvidia-parakeet-tdt-0.6b-v3 | 4.83 | 4.60 | -0.23 | 5.01 | 16 | 16 |
-| nvidia-nemotron-labs-unified-asr-0.6b | 4.89 | 4.62 | -0.27 | 5.01 | 17 | 15 |
-| granite-speech-5.0-470m-turboctc | 5.02 | 4.75 | -0.27 | 5.16 | 18 | 17 |
-| granite-speech-5.0-2b | 5.24 | 4.95 | -0.29 | 5.61 | 19 | 19 |
-| voxtral-mini-4b-realtime-2602 | 5.59 | 5.16 | -0.43 | 5.74 | 20 | 20 |
-| phi-4-multimodal | 5.62 | 5.38 | -0.24 | 5.86 | 21 | 21 |
-| granite-speech-4.1-2b-plus | 6.61 | 6.33 | -0.29 | 7.23 | 22 | 23 |
-| moonshine-streaming-small-de | 6.69 | 6.39 | -0.31 | 6.97 | 23 | 22 |
-| xai-grok-voice-transcribe-1.0 | 6.75 | 6.58 | -0.17 | 7.51 | 24 | 25 |
-| moss-transcribe-diarize | 7.42 | 7.13 | -0.30 | 7.35 | 25 | 24 |
-| vibevoice-asr | 7.69 | 7.36 | -0.33 | 8.86 | 26 | 26 |
-| nvidia-nemotron-3.5-asr-streaming-0.6b | 11.10 | 10.92 | -0.17 | 11.49 | 27 | 27 |
+| voxtral-small-24b-2507-bf16-control | 2.43 | 2.15 | -0.28 | 2.50 | 1 | 2 |
+| voxtral-small-24b-2507-fp8 | 2.43 | 2.15 | -0.28 | 2.51 | 2 | 3 |
+| cohere-transcribe-2.0 | 2.56 | 2.23 | -0.34 | 2.45 | 3 | 1 |
+| nemotron-3.5-transcribe-30b-a4b-bf16-control | 3.76 | 3.43 | -0.33 | 3.58 | 4 | 4 |
+| nemotron-3.5-transcribe-30b-a4b-w8a16 | 3.80 | 3.47 | -0.33 | 3.64 | 5 | 5 |
+| voxtral-mini-3b-2507 | 3.82 | 3.52 | -0.30 | 4.15 | **6 → 7** | 8 |
+| openai-whisper-large-v3 | 3.85 | 3.51 | -0.35 | 3.79 | **7 → 6** | 6 |
+| cohere-transcribe-03-2026 | 3.90 | 3.59 | -0.31 | 4.03 | 8 | 7 |
+| qwen3-asr-1.7b | 4.17 | 3.89 | -0.28 | 4.24 | 9 | 10 |
+| primeline-whisper-large-v3-turbo-german | 4.18 | 3.90 | -0.29 | 4.26 | 10 | 11 |
+| nvidia-canary-1b-v2 | 4.30 | 3.96 | -0.34 | 4.18 | 11 | 9 |
+| primeline-whisper-large-v3-german | 4.36 | 4.13 | -0.22 | 4.45 | 12 | 13 |
+| openai-whisper-large-v3-turbo | 4.58 | 4.18 | -0.39 | 4.44 | 13 | 12 |
+| primeline-parakeet | 4.58 | 4.33 | -0.24 | 4.58 | 14 | 14 |
+| xai-grok-voice-transcribe-2.0 | 4.59 | 4.33 | -0.25 | 5.06 | 15 | 17 |
+| nvidia-parakeet-tdt-0.6b-v3 | 4.83 | 4.60 | -0.23 | 4.92 | 16 | 16 |
+| nvidia-nemotron-labs-unified-asr-0.6b | 4.89 | 4.62 | -0.27 | 4.72 | 17 | 15 |
+| granite-speech-5.0-470m-turboctc | 5.02 | 4.75 | -0.27 | 5.07 | 18 | 18 |
+| granite-speech-5.0-2b | 5.24 | 4.95 | -0.29 | 5.13 | 19 | 19 |
+| voxtral-mini-4b-realtime-2602 | 5.59 | 5.16 | -0.43 | 5.52 | 20 | 20 |
+| phi-4-multimodal | 5.62 | 5.38 | -0.24 | 5.75 | 21 | 21 |
+| granite-speech-4.1-2b-plus | 6.61 | 6.33 | -0.29 | 6.69 | 22 | 22 |
+| moonshine-streaming-small-de | 6.69 | 6.39 | -0.31 | 6.77 | 23 | 23 |
+| xai-grok-voice-transcribe-1.0 | 6.75 | 6.58 | -0.17 | 7.30 | 24 | 25 |
+| moss-transcribe-diarize | 7.42 | 7.13 | -0.30 | 7.24 | 25 | 24 |
+| vibevoice-asr | 7.69 | 7.36 | -0.33 | 8.56 | 26 | 26 |
+| nvidia-nemotron-3.5-asr-streaming-0.6b | 11.10 | 10.92 | -0.17 | 10.50 | 27 | 27 |
 
 2 of 27 systems change rank flozi-strict → glm-de.
 
@@ -1137,31 +1137,31 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| cohere-transcribe-2.0 | 2.57 | 2.36 | -0.21 | 2.63 | 1 | 1 |
-| cohere-transcribe-03-2026 | 3.46 | 3.23 | -0.22 | 3.53 | 2 | 2 |
-| nemotron-3.5-transcribe-30b-a4b-w8a16 | 3.72 | 3.47 | -0.24 | 3.77 | 3 | 3 |
-| granite-speech-5.0-470m-turboctc | 3.95 | 3.76 | -0.19 | 3.99 | 4 | 4 |
-| granite-speech-5.0-2b | 4.11 | 3.90 | -0.21 | 4.18 | 5 | 5 |
-| voxtral-small-24b-2507-fp8 | 4.29 | 4.06 | -0.23 | 4.40 | 6 | 6 |
-| openai-whisper-large-v3 | 4.41 | 4.21 | -0.20 | 4.47 | 7 | 7 |
-| nvidia-canary-1b-v2 | 4.52 | 4.29 | -0.23 | 4.52 | 8 | 8 |
-| primeline-whisper-large-v3-turbo-german | 4.59 | 4.34 | -0.24 | 4.64 | 9 | 9 |
-| primeline-parakeet | 5.25 | 5.01 | -0.24 | 5.29 | 10 | 10 |
-| openai-whisper-large-v3-turbo | 5.42 | 5.21 | -0.21 | 5.48 | 11 | 12 |
-| primeline-whisper-large-v3-german | 5.44 | 5.24 | -0.20 | 5.46 | 12 | 11 |
-| granite-speech-4.1-2b-plus | 5.63 | 5.40 | -0.24 | 5.71 | 13 | 13 |
-| qwen3-asr-1.7b | 5.73 | 5.48 | -0.25 | 5.78 | 14 | 14 |
-| nvidia-nemotron-labs-unified-asr-0.6b | 5.86 | 5.64 | -0.22 | 5.89 | 15 | 15 |
-| nvidia-parakeet-tdt-0.6b-v3 | 6.29 | 6.06 | -0.24 | 6.34 | 16 | 16 |
-| moonshine-streaming-small-de | 6.36 | 6.14 | -0.22 | 6.41 | 17 | 17 |
-| voxtral-mini-3b-2507 | 6.43 | 6.19 | -0.24 | 6.57 | 18 | 18 |
-| voxtral-mini-4b-realtime-2602 | 6.54 | 6.28 | -0.26 | 6.90 | 19 | 19 |
-| moss-transcribe-diarize | 7.65 | 7.37 | -0.28 | 7.71 | 20 | 20 |
+| cohere-transcribe-2.0 | 2.57 | 2.36 | -0.21 | 2.61 | 1 | 1 |
+| cohere-transcribe-03-2026 | 3.46 | 3.23 | -0.22 | 3.50 | 2 | 2 |
+| nemotron-3.5-transcribe-30b-a4b-w8a16 | 3.72 | 3.47 | -0.24 | 3.75 | 3 | 3 |
+| granite-speech-5.0-470m-turboctc | 3.95 | 3.76 | -0.19 | 3.98 | 4 | 4 |
+| granite-speech-5.0-2b | 4.11 | 3.90 | -0.21 | 4.15 | 5 | 5 |
+| voxtral-small-24b-2507-fp8 | 4.29 | 4.06 | -0.23 | 4.34 | 6 | 6 |
+| openai-whisper-large-v3 | 4.41 | 4.21 | -0.20 | 4.44 | 7 | 7 |
+| nvidia-canary-1b-v2 | 4.52 | 4.29 | -0.23 | 4.46 | 8 | 8 |
+| primeline-whisper-large-v3-turbo-german | 4.59 | 4.34 | -0.24 | 4.60 | 9 | 9 |
+| primeline-parakeet | 5.25 | 5.01 | -0.24 | 5.25 | 10 | 10 |
+| openai-whisper-large-v3-turbo | 5.42 | 5.21 | -0.21 | 5.45 | 11 | 12 |
+| primeline-whisper-large-v3-german | 5.44 | 5.24 | -0.20 | 5.43 | 12 | 11 |
+| granite-speech-4.1-2b-plus | 5.63 | 5.40 | -0.24 | 5.68 | 13 | 13 |
+| qwen3-asr-1.7b | 5.73 | 5.48 | -0.25 | 5.74 | 14 | 14 |
+| nvidia-nemotron-labs-unified-asr-0.6b | 5.86 | 5.64 | -0.22 | 5.86 | 15 | 15 |
+| nvidia-parakeet-tdt-0.6b-v3 | 6.29 | 6.06 | -0.24 | 6.29 | 16 | 16 |
+| moonshine-streaming-small-de | 6.36 | 6.14 | -0.22 | 6.39 | 17 | 17 |
+| voxtral-mini-3b-2507 | 6.43 | 6.19 | -0.24 | 6.49 | 18 | 18 |
+| voxtral-mini-4b-realtime-2602 | 6.54 | 6.28 | -0.26 | 6.81 | 19 | 19 |
+| moss-transcribe-diarize | 7.65 | 7.37 | -0.28 | 7.64 | 20 | 20 |
 | xai-grok-voice-transcribe-1.0 | 8.22 | 7.87 | -0.35 | 8.55 | 21 | 23 |
 | xai-grok-voice-transcribe-2.0 | 8.37 | 8.02 | -0.35 | 8.44 | 22 | 21 |
-| vibevoice-asr | 8.43 | 8.17 | -0.26 | 8.50 | 23 | 22 |
-| phi-4-multimodal | 8.84 | 8.55 | -0.29 | 8.93 | 24 | 24 |
-| nvidia-nemotron-3.5-asr-streaming-0.6b | 9.74 | 9.45 | -0.29 | 9.78 | 25 | 25 |
+| vibevoice-asr | 8.43 | 8.17 | -0.26 | 8.44 | 23 | 22 |
+| phi-4-multimodal | 8.84 | 8.55 | -0.29 | 8.84 | 24 | 24 |
+| nvidia-nemotron-3.5-asr-streaming-0.6b | 9.74 | 9.45 | -0.29 | 9.66 | 25 | 25 |
 
 0 of 25 systems change rank flozi-strict → glm-de.
 
@@ -1169,7 +1169,7 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| primeline-parakeet | 3.04 | 2.97 | -0.07 | 3.10 | 1 | 1 |
+| primeline-parakeet | 3.04 | 2.97 | -0.07 | 3.09 | 1 | 1 |
 
 0 of 1 systems change rank flozi-strict → glm-de.
 
@@ -1177,31 +1177,31 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| cohere-transcribe-2.0 | 27.20 | 26.93 | -0.27 | 27.18 | 1 | 1 |
-| openai-whisper-large-v3 | 29.30 | 29.07 | -0.23 | 29.33 | 2 | 2 |
-| openai-whisper-large-v3-turbo | 30.00 | 29.75 | -0.25 | 30.02 | 3 | 4 |
-| voxtral-small-24b-2507-fp8 | 30.81 | 30.56 | -0.25 | 30.82 | 4 | 5 |
-| cohere-transcribe-03-2026 | 31.04 | 30.82 | -0.23 | 29.96 | 5 | 3 |
-| primeline-whisper-large-v3-german | 32.56 | 32.39 | -0.17 | 31.91 | 6 | 6 |
-| voxtral-mini-3b-2507 | 33.32 | 33.10 | -0.22 | 33.49 | 7 | 8 |
-| primeline-whisper-large-v3-turbo-german | 33.54 | 33.25 | -0.29 | 33.48 | 8 | 7 |
-| moonshine-streaming-small-de | 34.46 | 34.19 | -0.27 | 34.54 | 9 | 9 |
-| primeline-parakeet | 35.93 | 35.66 | -0.27 | 35.77 | 10 | 10 |
-| nvidia-parakeet-tdt-0.6b-v3 | 37.24 | 36.96 | -0.27 | 37.00 | 11 | 11 |
-| nvidia-nemotron-labs-unified-asr-0.6b | 40.32 | 40.09 | -0.23 | 39.96 | 12 | 12 |
+| cohere-transcribe-2.0 | 27.20 | 26.93 | -0.27 | 27.07 | 1 | 1 |
+| openai-whisper-large-v3 | 29.30 | 29.07 | -0.23 | 29.23 | 2 | 2 |
+| openai-whisper-large-v3-turbo | 30.00 | 29.75 | -0.25 | 29.94 | 3 | 4 |
+| voxtral-small-24b-2507-fp8 | 30.81 | 30.56 | -0.25 | 30.75 | 4 | 5 |
+| cohere-transcribe-03-2026 | 31.04 | 30.82 | -0.23 | 29.89 | 5 | 3 |
+| primeline-whisper-large-v3-german | 32.56 | 32.39 | -0.17 | 31.90 | 6 | 6 |
+| voxtral-mini-3b-2507 | 33.32 | 33.10 | -0.22 | 33.40 | 7 | 7 |
+| primeline-whisper-large-v3-turbo-german | 33.54 | 33.25 | -0.29 | 33.40 | 8 | 8 |
+| moonshine-streaming-small-de | 34.46 | 34.19 | -0.27 | 34.45 | 9 | 9 |
+| primeline-parakeet | 35.93 | 35.66 | -0.27 | 35.69 | 10 | 10 |
+| nvidia-parakeet-tdt-0.6b-v3 | 37.24 | 36.96 | -0.27 | 36.69 | 11 | 11 |
+| nvidia-nemotron-labs-unified-asr-0.6b | 40.32 | 40.09 | -0.23 | 39.79 | 12 | 12 |
 | xai-grok-voice-transcribe-2.0 | 41.77 | 41.71 | -0.06 | 41.23 | 13 | 13 |
-| qwen3-asr-1.7b | 42.78 | 42.53 | -0.25 | 42.69 | 14 | 14 |
-| nemotron-3.5-transcribe-30b-a4b-w8a16 | 48.72 | 48.39 | -0.32 | 48.63 | 15 | 15 |
-| xai-grok-voice-transcribe-1.0 | 50.07 | 49.45 | -0.62 | 49.86 | 16 | 16 |
-| moss-transcribe-diarize | 52.50 | 52.27 | -0.23 | 52.37 | 17 | 17 |
-| nvidia-canary-1b-v2 | 54.70 | 54.52 | -0.18 | 54.85 | 18 | 18 |
-| voxtral-mini-4b-realtime-2602 | 55.42 | 55.17 | -0.26 | 55.97 | 19 | 19 |
-| vibevoice-asr | 66.11 | 65.88 | -0.22 | 65.68 | 20 | 20 |
-| granite-speech-5.0-470m-turboctc | 67.50 | 67.29 | -0.22 | 67.18 | 21 | 21 |
-| granite-speech-5.0-2b | 68.44 | 68.31 | -0.13 | 67.88 | 22 | 22 |
-| nvidia-nemotron-3.5-asr-streaming-0.6b | 74.70 | 74.64 | -0.05 | 74.35 | 23 | 23 |
-| phi-4-multimodal | 75.34 | 75.25 | -0.09 | 75.24 | 24 | 24 |
-| granite-speech-4.1-2b-plus | 232.92 | 232.69 | -0.23 | 246.86 | 25 | 25 |
+| qwen3-asr-1.7b | 42.78 | 42.53 | -0.25 | 42.56 | 14 | 14 |
+| nemotron-3.5-transcribe-30b-a4b-w8a16 | 48.72 | 48.39 | -0.32 | 48.26 | 15 | 15 |
+| xai-grok-voice-transcribe-1.0 | 50.07 | 49.45 | -0.62 | 49.45 | 16 | 16 |
+| moss-transcribe-diarize | 52.50 | 52.27 | -0.23 | 52.28 | 17 | 17 |
+| nvidia-canary-1b-v2 | 54.70 | 54.52 | -0.18 | 54.64 | 18 | 18 |
+| voxtral-mini-4b-realtime-2602 | 55.42 | 55.17 | -0.26 | 55.89 | 19 | 19 |
+| vibevoice-asr | 66.11 | 65.88 | -0.22 | 65.58 | 20 | 20 |
+| granite-speech-5.0-470m-turboctc | 67.50 | 67.29 | -0.22 | 67.14 | 21 | 21 |
+| granite-speech-5.0-2b | 68.44 | 68.31 | -0.13 | 67.82 | 22 | 22 |
+| nvidia-nemotron-3.5-asr-streaming-0.6b | 74.70 | 74.64 | -0.05 | 74.24 | 23 | 23 |
+| phi-4-multimodal | 75.34 | 75.25 | -0.09 | 76.24 | 24 | 24 |
+| granite-speech-4.1-2b-plus | 232.92 | 232.69 | -0.23 | 246.76 | 25 | 25 |
 
 0 of 25 systems change rank flozi-strict → glm-de.
 
@@ -1210,30 +1210,30 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
 | cohere-transcribe-03-2026 | 7.51 | 7.47 | -0.04 | 7.49 | 1 | 1 |
-| granite-speech-5.0-470m-turboctc | 8.43 | 8.40 | -0.03 | 8.42 | 2 | 2 |
-| nvidia-parakeet-tdt-0.6b-v3 | 8.88 | 8.81 | -0.07 | 9.67 | **3 → 4** | 7 |
-| nvidia-canary-1b-v2 | 8.89 | 8.80 | -0.09 | 9.50 | **4 → 3** | 6 |
-| nvidia-nemotron-labs-unified-asr-0.6b | 9.14 | 9.06 | -0.08 | 9.98 | 5 | 9 |
-| primeline-whisper-large-v3-german | 9.28 | 9.25 | -0.03 | 9.28 | 6 | 5 |
-| cohere-transcribe-2.0 | 9.37 | 9.36 | -0.02 | 8.69 | **7 → 8** | 3 |
-| granite-speech-5.0-2b | 9.37 | 9.33 | -0.05 | 9.27 | **8 → 7** | 4 |
-| primeline-parakeet | 10.52 | 10.50 | -0.02 | 9.92 | 9 | 8 |
-| nemotron-3.5-transcribe-30b-a4b-w8a16 | 10.64 | 10.55 | -0.09 | 10.46 | 10 | 11 |
-| voxtral-small-24b-2507-fp8 | 11.03 | 10.99 | -0.04 | 10.42 | 11 | 10 |
-| xai-grok-voice-transcribe-1.0 | 11.27 | 11.13 | -0.13 | 11.16 | 12 | 13 |
-| moonshine-streaming-small-de | 11.43 | 11.38 | -0.06 | 11.33 | 13 | 14 |
-| voxtral-mini-3b-2507 | 11.68 | 11.63 | -0.05 | 11.07 | 14 | 12 |
-| granite-speech-4.1-2b-plus | 12.15 | 12.08 | -0.07 | 12.04 | 15 | 15 |
-| phi-4-multimodal | 12.72 | 12.67 | -0.05 | 12.71 | 16 | 18 |
-| primeline-whisper-large-v3-turbo-german | 12.85 | 12.82 | -0.03 | 12.23 | **17 → 18** | 16 |
-| xai-grok-voice-transcribe-2.0 | 12.99 | 12.75 | -0.24 | 12.36 | **18 → 17** | 17 |
-| voxtral-mini-4b-realtime-2602 | 13.74 | 13.71 | -0.03 | 13.18 | 19 | 19 |
+| granite-speech-5.0-470m-turboctc | 8.43 | 8.40 | -0.03 | 8.41 | 2 | 2 |
+| nvidia-parakeet-tdt-0.6b-v3 | 8.88 | 8.81 | -0.07 | 8.77 | **3 → 4** | 4 |
+| nvidia-canary-1b-v2 | 8.89 | 8.80 | -0.09 | 8.78 | **4 → 3** | 5 |
+| nvidia-nemotron-labs-unified-asr-0.6b | 9.14 | 9.06 | -0.08 | 9.07 | 5 | 6 |
+| primeline-whisper-large-v3-german | 9.28 | 9.25 | -0.03 | 9.27 | 6 | 8 |
+| cohere-transcribe-2.0 | 9.37 | 9.36 | -0.02 | 8.72 | **7 → 8** | 3 |
+| granite-speech-5.0-2b | 9.37 | 9.33 | -0.05 | 9.25 | **8 → 7** | 7 |
+| primeline-parakeet | 10.52 | 10.50 | -0.02 | 9.95 | 9 | 9 |
+| nemotron-3.5-transcribe-30b-a4b-w8a16 | 10.64 | 10.55 | -0.09 | 10.23 | 10 | 10 |
+| voxtral-small-24b-2507-fp8 | 11.03 | 10.99 | -0.04 | 10.44 | 11 | 11 |
+| xai-grok-voice-transcribe-1.0 | 11.27 | 11.13 | -0.13 | 11.26 | 12 | 13 |
+| moonshine-streaming-small-de | 11.43 | 11.38 | -0.06 | 11.29 | 13 | 14 |
+| voxtral-mini-3b-2507 | 11.68 | 11.63 | -0.05 | 11.09 | 14 | 12 |
+| granite-speech-4.1-2b-plus | 12.15 | 12.08 | -0.07 | 12.02 | 15 | 15 |
+| phi-4-multimodal | 12.72 | 12.67 | -0.05 | 12.69 | 16 | 18 |
+| primeline-whisper-large-v3-turbo-german | 12.85 | 12.82 | -0.03 | 12.25 | **17 → 18** | 16 |
+| xai-grok-voice-transcribe-2.0 | 12.99 | 12.75 | -0.24 | 12.41 | **18 → 17** | 17 |
+| voxtral-mini-4b-realtime-2602 | 13.74 | 13.71 | -0.03 | 13.21 | 19 | 19 |
 | moss-transcribe-diarize | 14.66 | 14.55 | -0.11 | 14.33 | 20 | 20 |
-| qwen3-asr-1.7b | 15.85 | 15.79 | -0.06 | 15.32 | 21 | 21 |
-| vibevoice-asr | 16.62 | 16.53 | -0.09 | 15.76 | 22 | 22 |
-| nvidia-nemotron-3.5-asr-streaming-0.6b | 17.71 | 17.65 | -0.06 | 17.99 | 23 | 24 |
-| openai-whisper-large-v3 | 17.96 | 17.92 | -0.04 | 17.39 | 24 | 23 |
-| openai-whisper-large-v3-turbo | 20.84 | 20.80 | -0.04 | 20.29 | 25 | 25 |
+| qwen3-asr-1.7b | 15.85 | 15.79 | -0.06 | 15.31 | 21 | 21 |
+| vibevoice-asr | 16.62 | 16.53 | -0.09 | 15.74 | 22 | 22 |
+| nvidia-nemotron-3.5-asr-streaming-0.6b | 17.71 | 17.65 | -0.06 | 17.57 | 23 | 24 |
+| openai-whisper-large-v3 | 17.96 | 17.92 | -0.04 | 17.41 | 24 | 23 |
+| openai-whisper-large-v3-turbo | 20.84 | 20.80 | -0.04 | 20.32 | 25 | 25 |
 
 6 of 25 systems change rank flozi-strict → glm-de.
 
@@ -1241,29 +1241,29 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| voxtral-small-24b-2507-fp8 | 59.14 | 58.79 | -0.35 | 58.41 | **1 → 3** | 3 |
-| qwen3-asr-1.7b | 59.39 | 58.78 | -0.61 | 58.23 | 2 | 1 |
-| cohere-transcribe-2.0 | 59.72 | 58.67 | -1.05 | 58.34 | **3 → 1** | 2 |
-| openai-whisper-large-v3 | 60.82 | 60.37 | -0.45 | 60.02 | 4 | 5 |
-| voxtral-mini-3b-2507 | 60.89 | 60.54 | -0.35 | 59.77 | 5 | 4 |
-| phi-4-multimodal | 61.55 | 60.77 | -0.79 | 60.40 | 6 | 6 |
-| openai-whisper-large-v3-turbo | 61.99 | 61.50 | -0.49 | 61.31 | **7 → 8** | 8 |
-| nemotron-3.5-transcribe-30b-a4b-w8a16 | 62.25 | 61.38 | -0.87 | 61.13 | **8 → 7** | 7 |
-| cohere-transcribe-03-2026 | 63.37 | 62.66 | -0.71 | 62.00 | 9 | 9 |
-| voxtral-mini-4b-realtime-2602 | 63.90 | 63.48 | -0.42 | 62.93 | **10 → 11** | 12 |
-| primeline-parakeet | 63.93 | 63.50 | -0.43 | 62.86 | **11 → 12** | 11 |
-| primeline-whisper-large-v3-german | 64.02 | 63.36 | -0.66 | 62.64 | **12 → 10** | 10 |
-| primeline-whisper-large-v3-turbo-german | 64.17 | 63.64 | -0.54 | 63.19 | 13 | 13 |
-| nvidia-parakeet-tdt-0.6b-v3 | 64.82 | 64.27 | -0.56 | 63.71 | 14 | 14 |
-| nvidia-nemotron-labs-unified-asr-0.6b | 65.00 | 64.53 | -0.47 | 63.81 | **15 → 16** | 15 |
-| moonshine-streaming-small-de | 65.12 | 64.51 | -0.61 | 64.17 | **16 → 15** | 16 |
-| nvidia-canary-1b-v2 | 65.68 | 65.30 | -0.38 | 64.72 | **17 → 19** | 18 |
-| granite-speech-5.0-470m-turboctc | 65.83 | 64.98 | -0.85 | 64.64 | **18 → 17** | 17 |
-| granite-speech-5.0-2b | 66.06 | 65.38 | -0.68 | 64.79 | **19 → 20** | 20 |
-| vibevoice-asr | 66.32 | 65.14 | -1.18 | 64.77 | **20 → 18** | 19 |
-| granite-speech-4.1-2b-plus | 68.63 | 68.04 | -0.59 | 67.91 | 21 | 21 |
-| moss-transcribe-diarize | 69.07 | 68.62 | -0.45 | 68.22 | 22 | 22 |
-| nvidia-nemotron-3.5-asr-streaming-0.6b | 71.35 | 71.12 | -0.23 | 70.71 | 23 | 23 |
+| voxtral-small-24b-2507-fp8 | 59.14 | 58.79 | -0.35 | 57.89 | **1 → 3** | 3 |
+| qwen3-asr-1.7b | 59.39 | 58.78 | -0.61 | 57.62 | 2 | 1 |
+| cohere-transcribe-2.0 | 59.72 | 58.67 | -1.05 | 57.69 | **3 → 1** | 2 |
+| openai-whisper-large-v3 | 60.82 | 60.37 | -0.45 | 59.34 | 4 | 4 |
+| voxtral-mini-3b-2507 | 60.89 | 60.54 | -0.35 | 59.46 | 5 | 5 |
+| phi-4-multimodal | 61.55 | 60.77 | -0.79 | 59.82 | 6 | 6 |
+| openai-whisper-large-v3-turbo | 61.99 | 61.50 | -0.49 | 60.51 | **7 → 8** | 8 |
+| nemotron-3.5-transcribe-30b-a4b-w8a16 | 62.25 | 61.38 | -0.87 | 60.20 | **8 → 7** | 7 |
+| cohere-transcribe-03-2026 | 63.37 | 62.66 | -0.71 | 61.24 | 9 | 9 |
+| voxtral-mini-4b-realtime-2602 | 63.90 | 63.48 | -0.42 | 62.43 | **10 → 11** | 12 |
+| primeline-parakeet | 63.93 | 63.50 | -0.43 | 62.19 | **11 → 12** | 11 |
+| primeline-whisper-large-v3-german | 64.02 | 63.36 | -0.66 | 61.89 | **12 → 10** | 10 |
+| primeline-whisper-large-v3-turbo-german | 64.17 | 63.64 | -0.54 | 62.55 | 13 | 13 |
+| nvidia-parakeet-tdt-0.6b-v3 | 64.82 | 64.27 | -0.56 | 63.15 | 14 | 14 |
+| nvidia-nemotron-labs-unified-asr-0.6b | 65.00 | 64.53 | -0.47 | 63.39 | **15 → 16** | 15 |
+| moonshine-streaming-small-de | 65.12 | 64.51 | -0.61 | 63.43 | **16 → 15** | 16 |
+| nvidia-canary-1b-v2 | 65.68 | 65.30 | -0.38 | 64.43 | **17 → 19** | 20 |
+| granite-speech-5.0-470m-turboctc | 65.83 | 64.98 | -0.85 | 63.91 | **18 → 17** | 18 |
+| granite-speech-5.0-2b | 66.06 | 65.38 | -0.68 | 63.89 | **19 → 20** | 17 |
+| vibevoice-asr | 66.32 | 65.14 | -1.18 | 64.01 | **20 → 18** | 19 |
+| granite-speech-4.1-2b-plus | 68.63 | 68.04 | -0.59 | 66.98 | 21 | 21 |
+| moss-transcribe-diarize | 69.07 | 68.62 | -0.45 | 67.87 | 22 | 22 |
+| nvidia-nemotron-3.5-asr-streaming-0.6b | 71.35 | 71.12 | -0.23 | 69.87 | 23 | 23 |
 
 13 of 23 systems change rank flozi-strict → glm-de.
 
@@ -1271,29 +1271,29 @@ Re-score with `uv run python scripts/glm_lens_compare.py` (a few minutes of CPU;
 
 | system | flozi-strict | glm-de | Δ pp | strict-de | rank flozi → glm-de | rank strict-de |
 |---|---:|---:|---:|---:|---|---:|
-| cohere-transcribe-2.0 | 6.97 | 6.38 | -0.59 | 5.63 | 1 | 1 |
-| voxtral-small-24b-2507-fp8 | 8.23 | 7.81 | -0.41 | 7.35 | 2 | 2 |
-| openai-whisper-large-v3 | 8.47 | 8.08 | -0.39 | 7.62 | 3 | 3 |
-| cohere-transcribe-03-2026 | 8.89 | 8.32 | -0.57 | 7.81 | 4 | 4 |
-| openai-whisper-large-v3-turbo | 9.45 | 9.02 | -0.43 | 8.36 | 5 | 5 |
-| primeline-parakeet | 9.87 | 9.32 | -0.55 | 8.47 | 6 | 6 |
-| qwen3-asr-1.7b | 9.97 | 9.37 | -0.60 | 8.72 | 7 | 7 |
-| granite-speech-5.0-470m-turboctc | 10.11 | 9.55 | -0.57 | 9.19 | 8 | 10 |
-| primeline-whisper-large-v3-turbo-german | 10.31 | 9.65 | -0.66 | 9.02 | 9 | 8 |
-| primeline-whisper-large-v3-german | 10.41 | 9.77 | -0.64 | 9.12 | 10 | 9 |
-| nvidia-parakeet-tdt-0.6b-v3 | 10.52 | 9.86 | -0.66 | 9.59 | 11 | 11 |
-| nemotron-3.5-transcribe-30b-a4b-w8a16 | 10.88 | 10.02 | -0.86 | 9.91 | 12 | 15 |
-| voxtral-mini-3b-2507 | 10.97 | 10.51 | -0.46 | 9.69 | **13 → 14** | 12 |
-| phi-4-multimodal | 11.00 | 10.23 | -0.78 | 9.84 | **14 → 13** | 13 |
-| granite-speech-5.0-2b | 11.13 | 10.56 | -0.57 | 9.86 | 15 | 14 |
-| nvidia-nemotron-labs-unified-asr-0.6b | 11.13 | 10.66 | -0.46 | 10.29 | 16 | 16 |
-| nvidia-canary-1b-v2 | 11.74 | 11.19 | -0.55 | 10.70 | 17 | 17 |
-| voxtral-mini-4b-realtime-2602 | 11.98 | 11.50 | -0.48 | 11.12 | 18 | 18 |
-| vibevoice-asr | 13.34 | 12.62 | -0.72 | 12.11 | 19 | 19 |
-| moonshine-streaming-small-de | 13.43 | 12.83 | -0.60 | 12.24 | 20 | 20 |
-| granite-speech-4.1-2b-plus | 13.87 | 13.29 | -0.58 | 13.13 | 21 | 21 |
-| moss-transcribe-diarize | 14.62 | 14.04 | -0.58 | 13.75 | 22 | 22 |
-| nvidia-nemotron-3.5-asr-streaming-0.6b | 15.32 | 14.65 | -0.67 | 14.85 | 23 | 23 |
+| cohere-transcribe-2.0 | 6.97 | 6.38 | -0.59 | 5.31 | 1 | 1 |
+| voxtral-small-24b-2507-fp8 | 8.23 | 7.81 | -0.41 | 7.00 | 2 | 2 |
+| openai-whisper-large-v3 | 8.47 | 8.08 | -0.39 | 7.08 | 3 | 3 |
+| cohere-transcribe-03-2026 | 8.89 | 8.32 | -0.57 | 7.24 | 4 | 4 |
+| openai-whisper-large-v3-turbo | 9.45 | 9.02 | -0.43 | 7.82 | 5 | 5 |
+| primeline-parakeet | 9.87 | 9.32 | -0.55 | 7.84 | 6 | 6 |
+| qwen3-asr-1.7b | 9.97 | 9.37 | -0.60 | 7.91 | 7 | 7 |
+| granite-speech-5.0-470m-turboctc | 10.11 | 9.55 | -0.57 | 8.38 | 8 | 9 |
+| primeline-whisper-large-v3-turbo-german | 10.31 | 9.65 | -0.66 | 8.53 | 9 | 10 |
+| primeline-whisper-large-v3-german | 10.41 | 9.77 | -0.64 | 8.22 | 10 | 8 |
+| nvidia-parakeet-tdt-0.6b-v3 | 10.52 | 9.86 | -0.66 | 9.05 | 11 | 14 |
+| nemotron-3.5-transcribe-30b-a4b-w8a16 | 10.88 | 10.02 | -0.86 | 8.77 | 12 | 12 |
+| voxtral-mini-3b-2507 | 10.97 | 10.51 | -0.46 | 9.32 | **13 → 14** | 15 |
+| phi-4-multimodal | 11.00 | 10.23 | -0.78 | 8.69 | **14 → 13** | 11 |
+| granite-speech-5.0-2b | 11.13 | 10.56 | -0.57 | 8.84 | 15 | 13 |
+| nvidia-nemotron-labs-unified-asr-0.6b | 11.13 | 10.66 | -0.46 | 10.01 | 16 | 16 |
+| nvidia-canary-1b-v2 | 11.74 | 11.19 | -0.55 | 10.43 | 17 | 17 |
+| voxtral-mini-4b-realtime-2602 | 11.98 | 11.50 | -0.48 | 10.51 | 18 | 18 |
+| vibevoice-asr | 13.34 | 12.62 | -0.72 | 11.65 | 19 | 19 |
+| moonshine-streaming-small-de | 13.43 | 12.83 | -0.60 | 11.75 | 20 | 20 |
+| granite-speech-4.1-2b-plus | 13.87 | 13.29 | -0.58 | 12.13 | 21 | 21 |
+| moss-transcribe-diarize | 14.62 | 14.04 | -0.58 | 13.27 | 22 | 22 |
+| nvidia-nemotron-3.5-asr-streaming-0.6b | 15.32 | 14.65 | -0.67 | 13.32 | 23 | 23 |
 
 2 of 23 systems change rank flozi-strict → glm-de.
 
