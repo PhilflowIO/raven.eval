@@ -56,6 +56,7 @@ from urllib.parse import urlencode
 
 import numpy as np
 
+from ..longform import STREAM_CHUNK_S
 from ..retry import TransientStreamError, with_retry
 from .base import TranscribeResult
 
@@ -63,7 +64,8 @@ logger = logging.getLogger("raven_asr.assemblyai")
 
 DEFAULT_BASE_URL = "wss://streaming.assemblyai.com/v3/ws"
 DEFAULT_MODEL = "universal-3-6-pro"
-DEFAULT_CHUNK_S = 0.1
+# Declared in raven_asr.longform, which every run records (#158).
+DEFAULT_CHUNK_S = STREAM_CHUNK_S
 DEFAULT_TIMEOUT_S = 60.0
 # The documented starting limit of a free account: safe on any account. A paid
 # account starts at 100+; set ASSEMBLYAI_SESSIONS_PER_MIN to its dashboard value

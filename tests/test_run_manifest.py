@@ -186,6 +186,17 @@ def test_a_current_summary_without_its_manifest_fails_verify(
     assert "requires a run_manifest" in rows[0]["detail"]
 
 
+def test_a_wer_run_names_how_it_splits_long_audio(tmp_path: Path, demo_wer_run):
+    """The declaration of the model's adapter or recipe, as the run used it (#158)."""
+    from raven_asr import longform
+    from raven_asr.config import KNOWN_MODELS
+
+    summary = demo_wer_run(tmp_path / "results" / "demo-model")
+    declared = longform.declared_for(KNOWN_MODELS["primeline/whisper-large-v3-german"])
+    assert summary["longform"] == declared
+    assert longform.summary_longform_problem(summary) == ""
+
+
 def test_promote_refuses_a_summary_in_an_unknown_format(tmp_path: Path, demo_wer_run):
     from raven_asr import promote as promote_mod
 

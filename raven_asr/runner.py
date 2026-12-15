@@ -36,7 +36,7 @@ from raven_eval_core.run_manifest import (
     same_run_conditions,
 )
 
-from . import serving, throughput
+from . import longform, serving, throughput
 from .adapters.base import ASRAdapter, ServedModelMismatchError
 from .config import (
     FLOZI_REFERENCE_WER,
@@ -812,6 +812,11 @@ def _run_manifest(
 
     ``gpu`` is null for every ASR adapter: all of them call an endpoint, and a
     client cannot attest the hardware behind one.
+
+    The model's long-audio declaration (:func:`raven_asr.longform.declared_for`)
+    is part of the hashed config: rows cut another way are another measurement
+    and are never resumed into this one. A model without a declaration raises
+    here, before any request (#158).
     """
     return build_run_manifest(
         resolved_config={
@@ -819,6 +824,7 @@ def _run_manifest(
             "model": asdict(spec),
             "limit_per_subset": limit,
             "dataset_revision_override": revision,
+            "longform": longform.declared_for(spec),
         },
         libraries=MANIFEST_LIBRARIES,
         gpu=None,
@@ -1083,7 +1089,16 @@ def _write_outputs(
     limit: int | None,
     manifest: dict[str, Any],
     post_hoc: list[dict[str, Any]] | None = None,
+    *,
+    longform_block: dict[str, Any] | None,
 ) -> Path:
+    """Write ``summary.json`` and ``model-index.yaml`` for ``entries``.
+
+    ``longform_block`` is how the run split long audio: the model's declaration
+    for a run, the recorded block when an earlier summary is rewritten
+    (``rescore_recorded``, ``resummarize``). None only for a summary that
+    recorded none, which then still records none.
+    """
     entries = [*entries, *_finished_on_disk(
         out_dir, manifest, {e.subset_arg for e in entries}
     )]
@@ -1113,6 +1128,9 @@ def _write_outputs(
         "results": results,
         "run_manifest": manifest,
     }
+    if longform_block is not None:
+        # How long audio was split, and by whom (raven_asr.longform, #158).
+        summary["longform"] = longform_block
     if post_hoc is None:
         post_hoc = _recorded_post_hoc(out_dir)
     if post_hoc:
@@ -1233,6 +1251,7 @@ def rescore_recorded(
     _write_outputs(
         out_dir, spec, entries, summary.get("limit_per_subset"),
         summary.get("run_manifest"), post_hoc=steps,
+        longform_block=summary.get("longform"),
     )
 
 
@@ -1282,7 +1301,7 @@ def resummarize(out_dir: Path, *, adopt_unrecorded: bool = False) -> list[str]:
         })
     _write_outputs(
         out_dir, spec, [*entries, *adopted], summary.get("limit_per_subset"),
-        manifest, post_hoc=steps or None,
+        manifest, post_hoc=steps or None, longform_block=summary.get("longform"),
     )
     rewritten = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
     return [str(r["subset"]) for r in rewritten.get("results", [])]
@@ -1402,7 +1421,10 @@ def _record_subset(
             spec.label, subset, metrics.n_samples, metrics.wer_pct,
         )
     # Roll outputs after every subset so a crash leaves usable artefacts.
-    _write_outputs(out_dir, spec, entries, limit, manifest)
+    _write_outputs(
+        out_dir, spec, entries, limit, manifest,
+        longform_block=longform.declared_for(spec),
+    )
 
 
 def _leaked(out_dir: Path, spec: ModelSpec, result: _RunResult, report: Path) -> bool:
@@ -1516,7 +1538,10 @@ async def run_async(
         finally:
             await _close_adapter(adapter)
 
-    return _write_outputs(out_dir, spec, entries, limit, manifest)
+    return _write_outputs(
+        out_dir, spec, entries, limit, manifest,
+        longform_block=longform.declared_for(spec),
+    )
 
 
 def run(
@@ -1654,7 +1679,8 @@ async def run_multi_async(
     yaml_paths: dict[str, Path] = {}
     for k in model_keys:
         yaml_paths[k] = _write_outputs(
-            out_dirs[k], specs[k], entries[k], limit, manifests[k]
+            out_dirs[k], specs[k], entries[k], limit, manifests[k],
+            longform_block=longform.declared_for(specs[k]),
         )
     return yaml_paths
 
