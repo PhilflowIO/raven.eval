@@ -4601,8 +4601,6 @@ dependencies = [
     { name = "numpy", version = "1.26.4", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diarizen'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-15-raven-eval-core-diar') or (python_full_version < '3.12' and extra != 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diar' and extra == 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-15-raven-eval-core-diar') or (python_full_version >= '3.12' and extra != 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diar' and extra == 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
-    { name = "pyannote-metrics", version = "3.2.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diarizen'" },
-    { name = "pyannote-metrics", version = "4.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diar' or extra != 'extra-15-raven-eval-core-diarizen' or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "sacrebleu" },
@@ -4626,8 +4624,14 @@ asr = [
     { name = "transformers" },
     { name = "websockets" },
 ]
+der = [
+    { name = "pyannote-metrics", version = "3.2.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diarizen'" },
+    { name = "pyannote-metrics", version = "4.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diar' or extra != 'extra-15-raven-eval-core-diarizen' or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
+]
 dev = [
     { name = "fastapi" },
+    { name = "pyannote-metrics", version = "3.2.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diarizen'" },
+    { name = "pyannote-metrics", version = "4.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diar' or extra != 'extra-15-raven-eval-core-diarizen' or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "pytest" },
     { name = "python-multipart" },
 ]
@@ -4637,6 +4641,7 @@ diar = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-15-raven-eval-core-diar') or (extra == 'extra-15-raven-eval-core-diar' and extra == 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-15-raven-eval-core-diar') or (extra == 'extra-15-raven-eval-core-diar' and extra == 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "pyannote-audio", version = "4.0.7", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyannote-metrics", version = "4.1", source = { registry = "https://pypi.org/simple" } },
     { name = "soundfile" },
     { name = "torch", version = "2.13.0", source = { registry = "https://pypi.org/simple" } },
     { name = "torchaudio", version = "2.11.0", source = { registry = "https://pypi.org/simple" } },
@@ -4647,6 +4652,8 @@ diar-hosted = [
     { name = "numpy", version = "1.26.4", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diarizen'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-15-raven-eval-core-diar') or (python_full_version < '3.12' and extra != 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diar' and extra == 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-15-raven-eval-core-diar') or (python_full_version >= '3.12' and extra != 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diar' and extra == 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
+    { name = "pyannote-metrics", version = "3.2.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diarizen'" },
+    { name = "pyannote-metrics", version = "4.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-raven-eval-core-diar' or extra != 'extra-15-raven-eval-core-diarizen' or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "soundfile" },
 ]
 diarizen = [
@@ -4658,6 +4665,7 @@ diarizen = [
     { name = "numpy", version = "1.26.4", source = { registry = "https://pypi.org/simple" } },
     { name = "psutil" },
     { name = "pyannote-audio", version = "3.1.1", source = { git = "https://github.com/BUTSpeechFIT/DiariZen?subdirectory=pyannote-audio&rev=a60b18151dbbe246e4199d8ef5cd2ece3872ea94#a60b18151dbbe246e4199d8ef5cd2ece3872ea94" } },
+    { name = "pyannote-metrics", version = "3.2.1", source = { registry = "https://pypi.org/simple" } },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" } },
     { name = "soundfile" },
     { name = "toml" },
@@ -4672,6 +4680,7 @@ sortformer = [
     { name = "nemo-toolkit", extra = ["asr"], marker = "extra == 'extra-15-raven-eval-core-diar' or extra != 'extra-15-raven-eval-core-diarizen' or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-15-raven-eval-core-diar') or (python_full_version < '3.12' and extra != 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diar' and extra == 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
     { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-15-raven-eval-core-diar') or (python_full_version >= '3.12' and extra != 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diar' and extra == 'extra-15-raven-eval-core-diarizen') or (extra == 'extra-15-raven-eval-core-diarizen' and extra == 'extra-15-raven-eval-core-sortformer')" },
+    { name = "pyannote-metrics", version = "4.1", source = { registry = "https://pypi.org/simple" } },
     { name = "soundfile" },
     { name = "torch", version = "2.13.0", source = { registry = "https://pypi.org/simple" } },
 ]
@@ -4705,12 +4714,17 @@ requires-dist = [
     { name = "psutil", marker = "extra == 'diarizen'" },
     { name = "pyannote-audio", marker = "extra == 'diar'", specifier = ">=4.0" },
     { name = "pyannote-audio", marker = "extra == 'diarizen'", git = "https://github.com/BUTSpeechFIT/DiariZen?subdirectory=pyannote-audio&rev=a60b18151dbbe246e4199d8ef5cd2ece3872ea94" },
-    { name = "pyannote-metrics", specifier = ">=3.2" },
+    { name = "pyannote-metrics", marker = "extra == 'der'", specifier = ">=3.2" },
     { name = "pydantic", specifier = ">=2" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "python-multipart", marker = "extra == 'dev'" },
     { name = "pyyaml" },
     { name = "pyyaml", marker = "extra == 'asr'" },
+    { name = "raven-eval-core", extras = ["der"], marker = "extra == 'dev'" },
+    { name = "raven-eval-core", extras = ["der"], marker = "extra == 'diar'" },
+    { name = "raven-eval-core", extras = ["der"], marker = "extra == 'diar-hosted'" },
+    { name = "raven-eval-core", extras = ["der"], marker = "extra == 'diarizen'" },
+    { name = "raven-eval-core", extras = ["der"], marker = "extra == 'sortformer'" },
     { name = "sacrebleu", specifier = ">=2.4,<3" },
     { name = "scipy", marker = "extra == 'diarizen'" },
     { name = "soundfile", marker = "extra == 'asr'" },
@@ -4732,7 +4746,7 @@ requires-dist = [
     { name = "unidecode" },
     { name = "websockets", marker = "extra == 'asr'", specifier = ">=13" },
 ]
-provides-extras = ["dev", "asr", "modal", "diar", "diar-hosted", "sortformer", "diarizen"]
+provides-extras = ["dev", "der", "asr", "modal", "diar", "diar-hosted", "sortformer", "diarizen"]
 
 [[package]]
 name = "regex"

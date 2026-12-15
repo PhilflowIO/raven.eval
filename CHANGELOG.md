@@ -68,6 +68,14 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
   (`moonshine-voice`, int8, CPU only; #114), its curve labelled CPU and int8.
 
 ### Changed
+- **The WER lens installs without the DER stack** (#162). `pyannote.metrics`
+  moved from the base dependencies to a `der` extra, and `raven_eval_core`
+  loads its DER names on first use. pyannote.metrics pulls scikit-learn, which
+  publishes no musllinux wheel, so a consumer that only scores text (Raven's
+  STT bench on an Alpine runner) could not install the package at all. `dev`,
+  `diar`, `diar-hosted`, `sortformer` and `diarizen` carry `[der]`, so every
+  existing lane installs what it did before; `pip install raven-eval-core[der]`
+  for DER on its own. Scores do not change.
 - **strict-de reads every writing convention of a number or clitic the same**
   (#156). `normalize_strict_de` charged correct transcripts for the convention
   the reference used: `1940` became `eintausendneunhundertvierzig` (spoken

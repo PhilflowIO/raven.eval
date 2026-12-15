@@ -7,7 +7,10 @@ license = { text = "MIT" }
 requires-python = ">=3.11"
 authors = [{ name = "raven.eval" }]
 dependencies = [
-    "pyannote.metrics>=3.2",
+    # DER (pyannote.metrics) is NOT here: it is the `der` extra below. It pulls
+    # scikit-learn, which publishes no musllinux wheel, so a base dependency on it
+    # made the WER lens uninstallable on Alpine (a consumer that only scores text
+    # had to build scikit-learn from source). raven_eval_core imports DER lazily.
     "jiwer",
     "num2words",
     "numpy",
@@ -38,7 +41,15 @@ dependencies = [
 # in-process (TestClient) with mocked engines. Light on purpose — the engines
 # themselves (vLLM, NeMo, torch) never enter this repo's install; each gets its
 # own environment from serving/*/requirements.txt on the GPU host.
-dev = ["pytest", "fastapi", "python-multipart"]
+#
+# Self-referencing `raven-eval-core[der]`: the tests and scripts/verify.py score
+# DER, so the dev install carries it.
+dev = ["pytest", "fastapi", "python-multipart", "raven-eval-core[der]"]
+# DER scoring (raven_eval_core.der): pyannote.metrics, no torch. An extra, not a
+# base dependency, so the text lenses (WER, BLEU, entities) install on any
+# platform numpy and jiwer install on — pyannote.metrics pulls scikit-learn,
+# which has no musllinux wheel. Every lane that scores DER names this extra.
+der = ["pyannote.metrics>=3.2"]
 # Tier-2 harness (raven_asr): download public HF datasets, run remote/GPU
 # inference, score. Heavier than the Tier-1 core — install only to re-run from
 # raw audio. Adapters talk to their APIs over httpx directly (websockets for the
@@ -73,6 +84,7 @@ modal = ["modal"]
 # — isolated here so the Tier-1 DER re-score (scripts/verify.py) and `make verify`
 # stay light: they need only raven_eval_core.der (pyannote.metrics, no torch).
 diar = [
+    "raven-eval-core[der]",
     "pyannote.audio>=4.0",
     "torch",
     "torchaudio",
@@ -90,6 +102,7 @@ diar = [
 # stays untouched by any of it. Adapters import httpx lazily, so listing the
 # registry works without this extra at all.
 diar-hosted = [
+    "raven-eval-core[der]",
     "httpx",
     "datasets",
     "soundfile",
@@ -101,6 +114,7 @@ diar-hosted = [
 # run the tests. The adapter imports nemo lazily, so the repo stays installable
 # and fully testable without this extra.
 sortformer = [
+    "raven-eval-core[der]",
     "nemo_toolkit[asr]>=2.0",
     "torch",
     "huggingface-hub",
@@ -121,6 +135,7 @@ sortformer = [
 # inference path actually imports; torch and numpy are pinned to the pair the
 # fork is known to run on, since 3.1.1-era pyannote does not survive numpy 2.
 diarizen = [
+    "raven-eval-core[der]",
     "diarizen @ git+https://github.com/BUTSpeechFIT/DiariZen@a60b18151dbbe246e4199d8ef5cd2ece3872ea94",
     "pyannote.audio @ git+https://github.com/BUTSpeechFIT/DiariZen@a60b18151dbbe246e4199d8ef5cd2ece3872ea94#subdirectory=pyannote-audio",
     "torch==2.1.1",
