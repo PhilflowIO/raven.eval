@@ -24,6 +24,23 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
 ## [Unreleased]
 
 ### Added
+- **Every WER run records how it split long audio** (#158). The same model
+  scored on two serving setups can differ because one cuts long clips and the
+  other does not, and until now nothing said which. A WER `summary.json` now
+  carries `longform`: `mode` (`whole_clip`, `split_above`, `stream`,
+  `provider`, or `unknown` for a backfill that could not tell), who cuts
+  (`where`), above which length (`above_s`), the piece length and overlap, how
+  a cut is placed (`boundary`, `vad`), whether a piece is decoded with the text
+  of the one before, whether pieces are batched, the declaration in words and
+  where it is declared (`raven_asr/longform.py`). A self-hosted model declares
+  it in its serving recipe (`serving/recipes.toml` `chunking`, now a table
+  instead of a sentence, so every recipe hash changes once); a Modal app, a
+  hosted API and the streaming adapter in `raven_asr/longform.py`, from which
+  the Modal adapter takes its routing threshold and the streaming adapter its
+  chunk. The declaration is part of the hashed run config, a model without one
+  does not start, and `make verify` fails a WER summary without the block.
+  Committed artifacts carry a backfilled block and a `post_hoc` step
+  (`longform-backfill`) naming the evidence; no score changes.
 - **A recipe can pin its own engine** (#149). Until now every vLLM row answered
   to one engine (`serving/vllm/requirements.txt`, vLLM 0.33.0). A model that no
   pinned vLLM release can serve now names its own serving environment
