@@ -10,9 +10,14 @@ systems changed rank. No GPU, no network; reads only ``artifacts/``.
     uv run python scripts/glm_lens_compare.py                 # markdown to stdout
     uv run python scripts/glm_lens_compare.py --json out.json # also machine-readable
 
-``--sclite DIR`` additionally runs every file through NIST SCTK (``csrfilt.sh`` +
-``sclite`` from DIR) and fails if the error or word count differs from the
-Python lens on any of them.
+``--sclite DIR`` additionally runs every file through NIST SCTK from DIR. It
+fails if ``csrfilt.sh`` rewrites any line differently from the Python port, if
+the reference word counts differ, or if sclite counts FEWER errors than the
+lens. sclite may count more: its alignment minimizes a weighted cost
+(substitution 4, insertion and deletion 3 each), not the number of errors, so
+on a badly reordered utterance it can prefer 8 deletions + 8 insertions (16
+errors) to an alignment with 14. The lens keeps the published minimum-edit alignment;
+the per-file gap is reported in the JSON (``sclite_errors``).
 """
 
 from __future__ import annotations
@@ -35,6 +40,8 @@ from raven_eval_core.flozi_wer import utterance_word_errors  # noqa: E402
 from raven_eval_core.glm_wer import (  # noqa: E402
     GLM_DE_PATH,
     _pre_glm,
+    apply_glm,
+    load_glm,
     utterance_word_errors_glm,
 )
 from raven_eval_core.wer import corpus_wer_strict_de_pct  # noqa: E402
@@ -56,8 +63,10 @@ def _ranks(values: dict[str, float]) -> dict[str, int]:
     return {k: i + 1 for i, k in enumerate(order)}
 
 
-def _sclite_counts(refs: list[str], preds: list[str], sctk: Path) -> tuple[int, int]:
+def _sclite_counts(refs: list[str], preds: list[str], sctk: Path) -> tuple[list[list[str]], int, int]:
+    """csrfilt.sh-rewritten text of both sides, then sclite's (errors, ref words)."""
     env = dict(os.environ, PATH=f"{sctk}{os.pathsep}{os.environ['PATH']}")
+    rewritten: list[list[str]] = []
     with tempfile.TemporaryDirectory() as td:
         files = []
         for name, lines in (("ref", refs), ("hyp", preds)):
@@ -67,6 +76,9 @@ def _sclite_counts(refs: list[str], preds: list[str], sctk: Path) -> tuple[int, 
             with raw.open("rb") as fin, out.open("wb") as fout:
                 subprocess.run(["csrfilt.sh", "-s", "-i", "trn", str(GLM_DE_PATH)], stdin=fin, stdout=fout,
                                stderr=subprocess.DEVNULL, check=True, env=env)
+            text = [" ".join(re.sub(r"\(s1_\d{6}\)\s*$", "", ln).split())
+                    for ln in out.read_text(encoding="utf-8").splitlines()]
+            rewritten.append(text)
             files.append(out)
         res = subprocess.run(["sclite", "-r", str(files[0]), "trn", "-h", str(files[1]), "trn", "-i", "spu_id",
                               "-o", "dtl", "stdout"], capture_output=True, check=True, env=env).stdout.decode()
@@ -74,7 +86,7 @@ def _sclite_counts(refs: list[str], preds: list[str], sctk: Path) -> tuple[int, 
     words = re.search(r"Ref\. words\s*=\s*\(\s*(\d+)\)", res)
     if not (errors and words):
         raise RuntimeError("could not parse sclite output")
-    return int(errors.group(1)), int(words.group(1))
+    return rewritten, int(errors.group(1)), int(words.group(1))
 
 
 def collect(sclite: Path | None) -> tuple[dict[str, dict[str, dict]], list[str]]:
@@ -101,11 +113,18 @@ def collect(sclite: Path | None) -> tuple[dict[str, dict[str, dict]], list[str]]
             "strict": corpus_wer_strict_de_pct(refs, preds),
         }
         if sclite is not None:
-            e, n = _sclite_counts(refs, preds, sclite)
-            ours = (sum(u[0] for u in glm_units), sum(u[1] for u in glm_units))
-            if (e, n) != ours:
-                raise SystemExit(f"sclite disagrees on {pred}: sclite {e}/{n}, python {ours[0]}/{ours[1]}")
-            row["sclite_checked"] = True
+            (ref_rw, hyp_rw), e, n = _sclite_counts(refs, preds, sclite)
+            glm = load_glm(GLM_DE_PATH)
+            for side, raw, got in (("ref", refs, ref_rw), ("hyp", preds, hyp_rw)):
+                bad = [i for i, (t, g) in enumerate(zip(raw, got, strict=True)) if apply_glm(_pre_glm(t), glm) != g]
+                if bad:
+                    raise SystemExit(f"csrfilt.sh rewrites {side} line {bad[0] + 1} of {pred} differently")
+            ours_e, ours_n = sum(u[0] for u in glm_units), sum(u[1] for u in glm_units)
+            if n != ours_n or e < ours_e:
+                raise SystemExit(f"sclite disagrees on {pred}: sclite {e}/{n}, python {ours_e}/{ours_n}")
+            row["errors"] = ours_e
+            row["ref_words"] = ours_n
+            row["sclite_errors"] = e
         table[subset][system] = row
         print(f"  {subset:28s} {system}", file=sys.stderr, flush=True)
     return table, skipped
@@ -133,6 +152,13 @@ def render(table: dict[str, dict[str, dict]]) -> str:
         out += ["", f"{moved} of {len(rows)} systems change rank flozi-strict → glm-de.", ""]
     head = ["| dataset | systems | rank changes | largest move (pp) | system |", "|---|---:|---:|---:|---|"]
     head += [f"| `{s}` | {n} | {m} | {d:+.2f} | {k} |" for s, n, m, d, k in summary]
+    checked = [v for rows in table.values() for v in rows.values() if "sclite_errors" in v]
+    if checked:
+        gaps = sorted(100.0 * (v["sclite_errors"] - v["errors"]) / v["ref_words"] for v in checked)
+        same = sum(v["sclite_errors"] == v["errors"] for v in checked)
+        head += ["", f"sclite cross-check: {len(checked)} files; csrfilt.sh rewrote every line as the lens "
+                 f"does; sclite counted the same errors on {same}, more on {len(checked) - same} "
+                 f"(sclite WER − lens WER: median {gaps[len(gaps) // 2]:.3f} pp, max {gaps[-1]:.3f} pp)."]
     return "\n".join(head + [""] + out)
 
 

@@ -253,6 +253,11 @@ class TestSclite:
         assert errors and words, out
         rows = [json.loads(x) for x in _CROSSCHECK_ARTIFACT.read_text(encoding="utf-8").splitlines() if x.strip()]
         units = utterance_word_errors_glm([r["reference"] for r in rows], [r["prediction"] or "" for r in rows])
-        # Exact counts, not rounded percentages: same words, same errors.
+        # Exact counts, not rounded percentages. The words must agree. sclite's
+        # alignment minimizes a weighted cost (sub 4, ins/del 3), not the error
+        # count, so in general it can count MORE errors than the lens's
+        # minimum-edit alignment, never fewer; on this artifact the two agree,
+        # pinned so that a drift on either side is seen.
         assert int(words.group(1)) == sum(n for _, n in units)
+        assert int(errors.group(1)) >= sum(e for e, _ in units)
         assert int(errors.group(1)) == sum(e for e, _ in units)

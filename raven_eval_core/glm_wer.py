@@ -40,8 +40,17 @@ a laptop with ``uv sync`` alone, and SCTK is a C/C++/Perl build with no wheel.
 The trade-off is a second implementation, so ``tests/test_glm_wer.py`` checks it
 against the real thing: CI builds SCTK at a pinned commit and asserts that
 ``csrfilt.sh`` with the committed de.glm writes byte-identical text and that
-``sclite`` counts the same WER on a committed artifact. Anyone with SCTK can run
-the list directly: ``csrfilt.sh -s -i trn raven_eval_core/glm/de.glm``.
+``sclite`` counts the same reference words and errors on a committed artifact.
+Anyone with SCTK can run the list directly:
+``csrfilt.sh -s -i trn raven_eval_core/glm/de.glm``.
+
+Alignment stays the published one (jiwer, minimum edit distance per
+utterance), not sclite's. sclite minimizes a weighted cost (substitution 4,
+insertion and deletion 3 each), which on a badly reordered utterance can prefer
+8 deletions + 8 insertions (16 errors) to an alignment with 14, so its count is never
+lower and occasionally higher. Keeping the published alignment is what makes
+the gap between flozi-strict and glm-de the list alone;
+``scripts/glm_lens_compare.py --sclite`` reports the sclite count beside it.
 """
 
 from __future__ import annotations
