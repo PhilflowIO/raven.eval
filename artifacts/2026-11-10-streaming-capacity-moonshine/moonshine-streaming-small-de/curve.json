@@ -275,7 +275,7 @@
       },
       "send_lag_max_s": 0.0135,
       "wer_strict_pct": 6.684,
-      "offline_wer_strict_pct": 5.024,
+      "offline_wer_strict_pct": 4.98,
       "probes": {
         "samples": 387,
         "util_mean_pct": 0.0,

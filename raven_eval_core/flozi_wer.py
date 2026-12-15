@@ -20,7 +20,10 @@ use the *opposite* canonical forms and would not reproduce under it. The
 material divergences (each moves WER):
 
   1. Numbers: flozi ``alpha2digit(de)`` (words→digits, "drei"→"3");
-     ``normalize_strict_de`` runs ``num2words`` (digits→words). Opposite.
+     ``normalize_strict_de`` continues to one spelled canonical reading
+     (digits→words, years in hundreds, ordinals by value). Opposite forms.
+  1b. Clitics: flozi fuses "geht's" into "gehts"; strict-de expands it to
+     "geht es" (see "Known limitation" below).
   2. Fillers: flozi-strict does NOT strip fillers (that is the separate
      ``corpus_wer_filler_tolerant_pct`` variant); ``normalize_strict_de`` always does.
   3. Transliteration: flozi runs ``unidecode`` (umlauts escaped/restored);
@@ -51,6 +54,20 @@ transforms minus the sentence reduction) and the corpus WER is
 Σedits / Σreference words over those alignments. That also makes the published
 number exactly decomposable per utterance, which is what an interval needs
 (:func:`utterance_word_errors`). Normalization stays flozi's, verbatim.
+
+Known limitation, kept on purpose: clitics
+------------------------------------------
+flozi's normalization strips apostrophes, so ``geht's`` becomes ``gehts`` and
+does not meet ``geht es`` (one substitution plus one insertion). Numbers are
+not affected: years in either reading, ordinals and decimals all meet through
+``alpha2digit`` (tests/test_normalizer_de.py). Expanding clitics here was
+measured on 2026-12-15 against the committed predictions: it moves 182
+predictions files, up to 0.79 pp (the Bavarian ``xsid-bar`` set), so the
+published numbers would no longer be flozi's numbers and would no longer be
+comparable with the dataset-card anchors they are published against. This lens
+therefore stays verbatim; the convention-free reading is strict-de
+(``raven_eval_core.wer``, issue #156), and readings normalization cannot decide
+belong to a lens that accepts several references (#157).
 
 flozi-canonical normalization is ported verbatim from the ``normalize_text``
 function on the ``flozi00/asr-german-mixed-evals`` HuggingFace dataset card

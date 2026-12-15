@@ -62,6 +62,8 @@ Scripts in `scripts/`:
 
 From the repository root, after `uv sync`. No GPU, no API key, no database; a few minutes on a laptop CPU.
 
+**Check out the commit the paper was published at, `6ada15c`, first** (`git worktree add ../raven.eval-paper-v7 6ada15c`). The paper's strict lens is `normalize_strict_de` as it was then: digits spelled with `num2words`, years as cardinals, ordinals as cardinals, clitics split (Section 6.4, Appendix D). Issue #156 later changed that lens so that every written convention of the same number or clitic scores the same, so `err.py`, `number_spelling.py` and `api_full.py` on a later commit compute the corrected lens, not the paper's numbers. The database tables (`utterances*.csv.gz`) were scored by the paper's lens and do not change.
+
 ```
 uv run python papers/2026-12-stt-benchmark-de/scripts/stats.py                       # Tables 2-4: estimates, intervals, ranks, CER
 uv run python papers/2026-12-stt-benchmark-de/scripts/permutation.py                 # paired permutation tests, Holm
@@ -87,5 +89,5 @@ Runtime on a laptop CPU: `stats.py` about 5 s, `permutation.py` about 20 s (abou
 ## Notes
 
 - Two commercial providers whose terms of use prohibit publishing benchmark results were measured but are not published. Their rows are not in any file here; `queries.sql` selects only the published models. The scripts can re-apply an unpublished exclusion list (one model id per line) via the environment variable `RAVEN_EXCLUDED_MODELS`; the committed tables don't need it.
-- The strict lens spells digits out with `num2words` and is therefore not neutral to how a system writes years and ordinals; see Section 6.4 and Appendix D of the paper.
+- The paper's strict lens spells digits out with `num2words` and is therefore not neutral to how a system writes years and ordinals; see Section 6.4 and Appendix D of the paper. The current lens is (#156); see Reproduce.
 - `tables/refs.json` (written by `err.py`) and the API transcript dumps are git-ignored (`.gitignore` in this folder).
