@@ -94,11 +94,11 @@ def test_every_implemented_metric_is_declared() -> None:
 def test_every_metric_module_is_registered() -> None:
     """A scorer module on disk that nobody declared is invisible drift."""
     on_disk = {p.stem for p in (REPO_ROOT / "raven_eval_core").glob("*.py")}
-    # flozi_wer.py is the published WER path, wer.py the diagnostic lens: two
-    # modules, one declared metric. Map the module names onto metric names.
+    # flozi_wer.py is the published WER path, wer.py and glm_wer.py diagnostic
+    # lenses: three modules, one declared metric. Map the module names onto metric names.
     module_to_metric = {
-        "der": "der", "wer": "wer", "flozi_wer": "wer", "bleu": "bleu",
-        "entities": "entity",
+        "der": "der", "wer": "wer", "flozi_wer": "wer", "glm_wer": "wer",
+        "bleu": "bleu", "entities": "entity",
     }
     # Not a metric of its own: the resampler behind `der.uncertainty` and
     # `wer.uncertainty`, whose settings those blocks declare.
