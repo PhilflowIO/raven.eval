@@ -59,8 +59,8 @@ jobs:
           enable-cache: true
       - name: Build pinned SCTK
         run: |
-          curl -sSfL "https://github.com/usnistgov/SCTK/archive/.tar.gz" -o "$RUNNER_TEMP/sctk.tgz"
-          echo "  $RUNNER_TEMP/sctk.tgz" | sha256sum -c -
+          curl -sSfL "https://github.com/usnistgov/SCTK/archive/${SCTK_COMMIT}.tar.gz" -o "$RUNNER_TEMP/sctk.tgz"
+          echo "${SCTK_SHA256}  $RUNNER_TEMP/sctk.tgz" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/sctk"
           tar xzf "$RUNNER_TEMP/sctk.tgz" -C "$RUNNER_TEMP/sctk" --strip-components=1
           make -C "$RUNNER_TEMP/sctk" config
