@@ -1,5 +1,5 @@
--- Paper 4: German STT benchmark. Every SQL statement that produced a number in
--- the preprint (v7, 2026-12-14). Database: raven_eval (read-only route pg-eval),
+-- Raven's German STT benchmark, December 2026. Every SQL statement that produced a
+-- published number (as of 2026-12-14). Database: raven_eval (read-only route pg-eval),
 -- stage 1 executed 2026-12-13, stage 2 (Q14) 2026-12-14. Lens: wer_strict (flow.raven api/scripts/lib/wer_metrics.py,
 -- normalize_strict_de). Corpus WER = sum(edits) / sum(reference words), with
 -- edits = wer_strict * ref_word_count. This also counts empty hypotheses, for
@@ -13,7 +13,7 @@
 -- box-cohere-transcribe-2.0, 2026-12-12 19:52 UTC (run 2026-12-12T19-52-09Z-raveneval-086140b3).
 -- Excluded systems:
 --   elevenlabs-scribe-v1: 323 of 400 requests failed in its only run (2026-06-08).
---   Two commercial APIs whose terms prohibit publishing benchmarks are excluded; see paper §Method.
+--   Two commercial APIs whose terms prohibit publishing benchmarks are excluded; see README.md, Notes.
 -- Every statement keeps only the published models in :published_models (psql
 -- variable, set below); elevenlabs-scribe-v1 is not in it.
 -- Statistics (bootstrap intervals, rank ranges, Holm-corrected paired tests) are
@@ -58,7 +58,7 @@ FROM eval_results WHERE success AND audio_publishable AND fixture_lang='de' AND 
   AND split_part(fixture_id,'#',1) IN ('avemio-german-mixed-test','mls-german','voxpopuli-de','fleurs-de')
 GROUP BY 1;
 
--- Q4  Table 4 point estimates: full test sets, 23 self-hosted models (macro WER over four corpora,
+-- Q4  Point estimates: full test sets, 23 self-hosted models (macro WER over four corpora,
 --     95 % interval by ratio-estimator linearisation per corpus)
 WITH latest AS (
  SELECT DISTINCT ON (e.model_id, e.fixture_id) e.model_id, split_part(e.fixture_id,'#',1) corpus,
@@ -79,8 +79,8 @@ SELECT c.model_id, max(c.d) d,
  sum(c.k) utts, sum(c.n) words
 FROM c JOIN v USING(model_id,corpus) GROUP BY 1 ORDER BY 3;
 
--- Q5  Table 2 point estimates: common subset (198 utterances), all 56 published models.
---     lin_hw is the linearised half-width; the paper reports the bootstrap of stats.py.
+-- Q5  Stage 1 point estimates: common subset (198 utterances), all 56 published models.
+--     lin_hw is the linearised half-width; the published intervals are the bootstrap of stats.py.
 WITH latest AS (
  SELECT DISTINCT ON (e.model_id, e.fixture_id) e.model_id, e.hosting_class hc, e.fixture_id, split_part(e.fixture_id,'#',1) corpus,
         (e.wer_strict*e.ref_word_count)::float8 err, e.ref_word_count::float8 n, r.ts
@@ -101,7 +101,7 @@ SELECT c.model_id, min(c.hc) hc, max(c.d) d,
  sum(c.k) utts, sum(c.n) words
 FROM c JOIN v USING(model_id,corpus) GROUP BY 1 ORDER BY 4;
 
--- Q5a Per-utterance export behind Tables 2 and 4, the bootstrap and the tests
+-- Q5a Per-utterance export behind stage 1 and the open models on the full sets, the bootstrap and the tests
 --     (tables/utterances.csv.gz; input of scripts/stats.py). One row per system and
 --     utterance on the four public corpora; run once per model_id.
 WITH latest AS (
@@ -158,7 +158,7 @@ FROM c GROUP BY 1 ORDER BY 2;
 SELECT * FROM provider_model_scorecard
 WHERE model_id IN ('box-cohere-transcribe-03-2026','mistral-voxtral-mini-2602') LIMIT 10;
 
--- Q9  Throughput per RTX 3090 (Table 4, Figure 4): corpus throughput = sum audio s / sum wall s
+-- Q9  Throughput per RTX 3090 (open models, fig4): corpus throughput = sum audio s / sum wall s
 SELECT model_id, count(*) nds, sum(n_samples) n,
  round((sum(throughput_audio_s)/sum(throughput_wall_s))::numeric,1) rtfx_pooled,
  round(min(throughput_rtfx)::numeric,1) rmin, round(max(throughput_rtfx)::numeric,1) rmax,
