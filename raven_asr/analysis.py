@@ -31,7 +31,9 @@ The WER counterpart of ``raven_diar.analysis``, on the same resampler
 
 Two lenses, because the page makes claims in both: ``flozi-strict`` (the
 published table, ``raven_eval_core.flozi_wer``) and ``strict-de`` (the benchmark
-page's length-weighted lens, ``raven_eval_core.corpus_wer_strict_de_pct``). Each
+page's length-weighted lens, ``raven_eval_core.corpus_wer_strict_de_pct``), plus
+``glm-de`` (flozi-strict with the German equivalence list,
+``raven_eval_core.glm_wer``) as an additional view. Each
 decomposes into per-utterance units whose ratio IS the corpus number, so an
 interval is always around the exact figure that is printed.
 
@@ -62,6 +64,7 @@ from raven_eval_core.bootstrap import (
 )
 from raven_eval_core.entities import entity_units
 from raven_eval_core.flozi_wer import utterance_word_errors
+from raven_eval_core.glm_wer import utterance_word_errors_glm
 from raven_eval_core.wer import utterance_strict_de_units
 
 from .config import (
@@ -76,6 +79,9 @@ from .datasets import fhnw_all_dialects
 LENSES: dict[str, Callable[[list[str], list[str]], list[tuple[float, float]]]] = {
     "flozi-strict": utterance_word_errors,  # type: ignore[dict-item]
     "strict-de": utterance_strict_de_units,  # type: ignore[dict-item]
+    # Additional, never published as the headline: flozi-strict plus the German
+    # equivalence list (raven_eval_core/glm/de.glm). See raven_eval_core.glm_wer.
+    "glm-de": utterance_word_errors_glm,  # type: ignore[dict-item]
 }
 PUBLISHED_LENS = "flozi-strict"
 

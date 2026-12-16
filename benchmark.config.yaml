@@ -115,7 +115,11 @@ wer:
   # note in the header of scripts/verify.py for why the two do not interchange.
   normalization: flozi-strict
   alignment: per-utterance                # Σedits/Σref_words over per-utterance alignments; decomposes exactly for the interval below
-  also_reported: [permissive, verbatim, cer, ier]   # diagnostic lenses in raven_eval_core.wer, not the published number
+  also_reported: [permissive, verbatim, cer, ier, glm-de]   # diagnostic lenses in raven_eval_core.wer, not the published number
+  # glm-de (raven_eval_core/glm_wer.py): flozi-strict + the German equivalence
+  # list raven_eval_core/glm/de.glm (NIST sclite GLM format), same alignment.
+  # An additional view of how much of a WER is spelling convention; never the
+  # headline. BENCHMARKS.md "A second lens" has the per-system comparison.
   # Every published WER carries a 95 % interval, committed to expected.json and
   # re-computed by `make verify`. The utterance is the sampling unit because it
   # is the unit the test sets were drawn in; each resample re-aggregates
