@@ -244,7 +244,19 @@ def _written_ordinal(n: int, before: list[str], after: list[str]) -> bool:
 
 
 def _spell_number(match: re.Match[str], *, dot_is_ordinal: bool | None) -> str:
-    """Spell one number token. ``dot_is_ordinal`` None: decide from context."""
+    """Spell one number token. ``dot_is_ordinal`` None: decide from context.
+
+    A number num2words has no words for (the digit run of a model that loops,
+    past its largest named power) stays as its digits: one token, scored like
+    any other wrong word, instead of aborting the score of the whole pair.
+    """
+    try:
+        return _spell_number_words(match, dot_is_ordinal=dot_is_ordinal)
+    except (OverflowError, NotImplementedError):
+        return match.group(1)
+
+
+def _spell_number_words(match: re.Match[str], *, dot_is_ordinal: bool | None) -> str:
     whole, fraction, er_suffix, dot = match.groups()
     n = int(whole)
     if fraction is not None:

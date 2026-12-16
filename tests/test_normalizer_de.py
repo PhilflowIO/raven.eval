@@ -198,3 +198,14 @@ def test_strict_de_never_leaves_digits_behind() -> None:
 )
 def test_strict_de_written_conventions_found_in_the_committed_corpora(a: str, b: str) -> None:
     assert normalize_strict_de(a) == normalize_strict_de(b)
+
+
+def test_strict_de_keeps_a_number_too_long_to_spell_as_one_token() -> None:
+    # A model that loops emits digit runs like "13232323…" (VibeVoice-ASR on the
+    # 2026-11 campaign). num2words has no words past its largest named power and
+    # raises OverflowError; the run must stay one token, not abort the score.
+    run = "1" + "32" * 1000
+    assert normalize_strict_de(f"es sind {run} leute") == f"es sind {run} leute"
+    assert normalize_strict_de(f"am {run}. Mai") == f"am {run} mai"
+    w = compute_wer("es sind drei leute", f"es sind {run} leute")
+    assert w.wer_strict == pytest.approx(0.25)

@@ -76,6 +76,11 @@ would have to guess at (`raven_eval_core/run_manifest.py`).
   `diar`, `diar-hosted`, `sortformer` and `diarizen` carry `[der]`, so every
   existing lane installs what it did before; `pip install raven-eval-core[der]`
   for DER on its own. Scores do not change.
+- **strict-de scores a digit run too long to spell** (#164). Since #156 every
+  digit string goes through num2words, which raises `OverflowError` past its
+  largest named power — so the `13232323…` run of a model that loops aborted
+  the score of the whole pair. Such a number now stays as its digits, one token
+  scored like any other wrong word. No committed score changes.
 - **strict-de reads every writing convention of a number or clitic the same**
   (#156). `normalize_strict_de` charged correct transcripts for the convention
   the reference used: `1940` became `eintausendneunhundertvierzig` (spoken
